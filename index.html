@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>ระบบแจ้งของหายและของที่พบ</title>
-
   <meta name="description" content="ระบบแจ้งของหายและของที่พบ">
 
   <link rel="stylesheet" href="style.css">
@@ -18,7 +17,7 @@
   <header class="header">
     <div class="header-inner">
 
-      <a href="#" class="logo">
+      <a href="#home" class="logo">
         <span class="logo-icon">🔎</span>
         <span>
           <strong>LOST & FOUND</strong>
@@ -30,23 +29,19 @@
         <a href="#home">หน้าแรก</a>
         <a href="#report">แจ้งรายการ</a>
         <a href="#items">รายการทั้งหมด</a>
-        <button onclick="openAdmin()" class="admin-button">
+        <a href="admin.html" class="admin-button">
           🔐 Admin
-        </button>
+        </a>
       </nav>
 
     </div>
   </header>
 
-
   <!-- HERO -->
   <section class="hero" id="home">
-
     <div class="hero-content">
 
-      <span class="hero-label">
-        LOST & FOUND SYSTEM
-      </span>
+      <span class="hero-label">LOST & FOUND SYSTEM</span>
 
       <h1>
         ของหายอย่าเพิ่งกังวล<br>
@@ -59,25 +54,17 @@
       </p>
 
       <div class="hero-buttons">
-
-        <button
-          class="primary-button"
-          onclick="selectType('lost')">
+        <button class="primary-button" onclick="selectType('lost')">
           🔍 แจ้งของหาย
         </button>
 
-        <button
-          class="secondary-button"
-          onclick="selectType('found')">
+        <button class="secondary-button" onclick="selectType('found')">
           📦 แจ้งพบของ
         </button>
-
       </div>
 
     </div>
-
   </section>
-
 
   <!-- REPORT -->
   <section class="section report-section" id="report">
@@ -89,21 +76,14 @@
     </div>
 
     <div class="form-container">
-
       <form id="reportForm">
 
-        <input
-          type="hidden"
-          id="itemType"
-          value="found"
-        >
+        <input type="hidden" id="itemType" value="found">
 
         <div class="form-group">
-
           <label>ประเภทการแจ้ง *</label>
 
           <div class="type-buttons">
-
             <button
               type="button"
               class="type-button active"
@@ -119,119 +99,72 @@
               onclick="selectType('lost')">
               🔍 แจ้งของหาย
             </button>
-
           </div>
-
         </div>
 
-
         <div class="form-group">
-
           <label for="itemName">ชื่อสิ่งของ *</label>
-
           <input
             type="text"
             id="itemName"
             placeholder="เช่น กระเป๋าสตางค์ โทรศัพท์"
             maxlength="150"
-            required
-          >
-
+            required>
         </div>
 
-
         <div class="form-group">
-
           <label for="description">รายละเอียดสิ่งของ</label>
-
           <textarea
             id="description"
             rows="4"
-            placeholder="อธิบายลักษณะ สี ยี่ห้อ หรือจุดสังเกต"
-          ></textarea>
-
+            placeholder="อธิบายลักษณะ สี ยี่ห้อ หรือจุดสังเกต"></textarea>
         </div>
 
-
         <div class="form-row">
-
           <div class="form-group">
-
             <label for="location">สถานที่พบ / สถานที่หาย *</label>
-
             <input
               type="text"
               id="location"
               placeholder="ระบุสถานที่"
-              required
-            >
-
+              required>
           </div>
 
           <div class="form-group">
-
             <label for="itemDate">วันที่พบ / วันที่หาย *</label>
-
-            <input
-              type="date"
-              id="itemDate"
-              required
-            >
-
+            <input type="date" id="itemDate" required>
           </div>
-
         </div>
 
-
         <div class="form-group">
-
           <label for="itemImage">รูปภาพสิ่งของ</label>
-
           <input
             type="file"
             id="itemImage"
-            accept="image/jpeg,image/png,image/webp"
-          >
-
+            accept="image/jpeg,image/png,image/webp">
           <small>รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 5 MB</small>
-
         </div>
 
-
         <div class="form-group">
-
           <label for="reporterName">ชื่อผู้แจ้ง *</label>
-
           <input
             type="text"
             id="reporterName"
             placeholder="กรอกชื่อของคุณ"
-            required
-          >
-
+            required>
         </div>
 
-
         <div class="form-group">
-
           <label for="contact">ช่องทางติดต่อ *</label>
-
           <input
             type="text"
             id="contact"
             placeholder="เบอร์โทรศัพท์ หรือช่องทางติดต่อ"
-            required
-          >
-
-          <small>
-            ข้อมูลติดต่อจะไม่แสดงแก่บุคคลทั่วไป
-          </small>
-
+            required>
+          <small>ข้อมูลติดต่อจะไม่แสดงแก่บุคคลทั่วไป</small>
         </div>
 
-
         <div id="formMessage"></div>
-
 
         <button
           type="submit"
@@ -246,184 +179,44 @@
         </p>
 
       </form>
-
     </div>
-
   </section>
-
 
   <!-- ITEMS -->
   <section class="section items-section" id="items">
 
     <div class="section-heading">
-
       <span>PUBLIC ITEMS</span>
-
       <h2>รายการของหายและของที่พบ</h2>
-
-      <p>
-        แสดงเฉพาะรายการที่ผ่านการอนุมัติจาก Admin แล้ว
-      </p>
-
+      <p>แสดงเฉพาะรายการที่ผ่านการอนุมัติจาก Admin แล้ว</p>
     </div>
 
     <div id="itemsList" class="items-grid">
-
       <p>กำลังโหลดข้อมูล...</p>
-
     </div>
 
     <div class="refresh-area">
-
-      <button
-        class="refresh-button"
-        onclick="loadItems()">
+      <button class="refresh-button" onclick="loadItems()">
         ↻ โหลดข้อมูลใหม่
       </button>
-
     </div>
 
   </section>
 
-
-  <!-- ADMIN LOGIN MODAL -->
-  <div class="modal" id="adminModal">
-
-    <div class="modal-content">
-
-      <button
-        class="close-button"
-        onclick="closeAdmin()">
-        ×
-      </button>
-
-      <div class="admin-icon">🔐</div>
-
-      <h2>เข้าสู่ระบบผู้ดูแล</h2>
-
-      <p>สำหรับผู้ดูแลระบบเท่านั้น</p>
-
-      <form id="adminLoginForm">
-
-        <div class="form-group">
-
-          <label for="adminUsername">ชื่อผู้ใช้</label>
-
-          <input
-            type="text"
-            id="adminUsername"
-            autocomplete="username"
-            required
-          >
-
-        </div>
-
-        <div class="form-group">
-
-          <label for="adminPassword">รหัสผ่าน</label>
-
-          <input
-            type="password"
-            id="adminPassword"
-            autocomplete="current-password"
-            required
-          >
-
-        </div>
-
-        <div id="adminMessage"></div>
-
-        <button
-          type="submit"
-          class="submit-button">
-          เข้าสู่ระบบ
-        </button>
-
-      </form>
-
-    </div>
-
-  </div>
-
-
   <!-- FOOTER -->
   <footer class="footer">
-
     <h3>LOST & FOUND</h3>
-
     <p>ระบบแจ้งของหายและของที่พบ</p>
-
     <small>© 2026 Lost & Found System</small>
-
   </footer>
-
 
   <script src="app.js"></script>
 
   <script>
-    function openAdmin() {
-      document.getElementById("adminModal").classList.add("show");
-    }
-
-    function closeAdmin() {
-      document.getElementById("adminModal").classList.remove("show");
-    }
-
-    document.getElementById("adminLoginForm")
-      .addEventListener("submit", async function(event) {
-
-        event.preventDefault();
-
-        const message = document.getElementById("adminMessage");
-        const button = this.querySelector("button[type=submit]");
-
-        button.disabled = true;
-        message.textContent = "กำลังตรวจสอบ...";
-
-        try {
-
-          const response = await fetch(
-            "https://script.google.com/macros/s/AKfycbwnFBR_-3YDH2D9M5z9DItIrRNC_2v50Gm47b2tgUGcBfgcLCKFl9UyrrRAtGZ19FU8/exec",
-            {
-              method: "POST",
-              body: JSON.stringify({
-                action: "adminLogin",
-                username: document.getElementById("adminUsername").value,
-                password: document.getElementById("adminPassword").value
-              })
-            }
-          );
-
-          const result = await response.json();
-
-          if (!result.success) {
-            throw new Error(result.message);
-          }
-
-          message.textContent = "เข้าสู่ระบบสำเร็จ";
-
-          alert("เข้าสู่ระบบสำเร็จ");
-
-          // หน้าจัดการ Admin จะเชื่อมต่อในขั้นตอนถัดไป
-          closeAdmin();
-
-        } catch(error) {
-
-          message.textContent = error.message || "เข้าสู่ระบบไม่สำเร็จ";
-
-        } finally {
-
-          button.disabled = false;
-
-        }
-
-      });
-
-    // เปลี่ยนสถานะปุ่มแจ้ง
+    // เปลี่ยนประเภทการแจ้งและสถานะปุ่ม
     const originalSelectType = window.selectType;
 
     window.selectType = function(type) {
-
       originalSelectType(type);
 
       document.getElementById("foundButton")
@@ -431,9 +224,7 @@
 
       document.getElementById("lostButton")
         .classList.toggle("active", type === "lost");
-
     };
-
   </script>
 
 </body>
