@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Lost & Found</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🔎</span>
+        <span>LOST & FOUND</span>
+      </a>
+
+      <nav class="navigation">
+        <a href="index.html">กลับหน้าเว็บไซต์</a>
+        <button id="logoutButton" class="admin-button" type="button" hidden>
+          ออกจากระบบ
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- หน้าเข้าสู่ระบบ -->
+    <section id="loginSection" class="admin-login-section">
+      <div class="admin-login-card">
+        <div class="admin-icon">🔐</div>
+        <h1>เข้าสู่ระบบผู้ดูแล</h1>
+        <p>สำหรับผู้ดูแลระบบ Lost & Found เท่านั้น</p>
+
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label for="adminUsername">ชื่อผู้ใช้</label>
+            <input
+              type="text"
+              id="adminUsername"
+              autocomplete="username"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="adminPassword">รหัสผ่าน</label>
+            <input
+              type="password"
+              id="adminPassword"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+
+          <p id="adminMessage" role="status"></p>
+
+          <button id="loginButton" type="submit" class="submit-button">
+            เข้าสู่ระบบ
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- หน้า Dashboard -->
+    <section id="dashboardSection" hidden>
+
+      <div class="admin-heading">
+        <div>
+          <span class="hero-label">ADMIN CONTROL PANEL</span>
+          <h1>จัดการรายการของหายและพบของ</h1>
+          <p>ตรวจสอบ อนุมัติ และจัดการรายการที่ผู้ใช้งานส่งเข้ามา</p>
+        </div>
+      </div>
+
+      <!-- สรุปจำนวน -->
+      <div class="admin-stats">
+        <div class="admin-stat-card">
+          <span>รายการทั้งหมด</span>
+          <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="admin-stat-card">
+          <span>รออนุมัติ</span>
+          <strong id="pendingCount">0</strong>
+        </div>
+
+        <div class="admin-stat-card">
+          <span>อนุมัติแล้ว</span>
+          <strong id="approvedCount">0</strong>
+        </div>
+
+        <div class="admin-stat-card">
+          <span>รับคืนแล้ว</span>
+          <strong id="returnedCount">0</strong>
+        </div>
+
+        <div class="admin-stat-card">
+          <span>ปฏิเสธ</span>
+          <strong id="rejectedCount">0</strong>
+        </div>
+      </div>
+
+      <!-- ตัวกรอง -->
+      <div class="admin-toolbar">
+        <h2>รายการแจ้งทั้งหมด</h2>
+
+        <div class="admin-filters">
+          <select id="statusFilter">
+            <option value="all">ทุกสถานะ</option>
+            <option value="pending">รออนุมัติ</option>
+            <option value="approved">อนุมัติแล้ว</option>
+            <option value="returned">รับคืนแล้ว</option>
+            <option value="rejected">ปฏิเสธ</option>
+          </select>
+
+          <button id="refreshButton" type="button" class="secondary-button">
+            รีเฟรชข้อมูล
+          </button>
+        </div>
+      </div>
+
+      <div id="adminItems" class="admin-items">
+        กำลังโหลดข้อมูล...
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>LOST & FOUND SYSTEM | ADMIN</p>
+  </footer>
+
+  <script src="admin.js"></script>
+</body>
+</html>
