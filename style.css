@@ -46,9 +46,7 @@ a {
   transition: .25s ease;
 }
 
-/* =========================
-   HEADER
-========================= */
+/* HEADER */
 
 .header {
   position: sticky;
@@ -157,9 +155,7 @@ a {
   box-shadow: 0 9px 20px rgba(37,99,235,.25);
 }
 
-/* =========================
-   HERO
-========================= */
+/* HERO */
 
 .hero {
   position: relative;
@@ -285,9 +281,7 @@ a {
   box-shadow: 0 12px 25px rgba(0,0,0,.2);
 }
 
-/* =========================
-   SECTION
-========================= */
+/* SECTION */
 
 .section {
   padding: 85px 22px;
@@ -320,9 +314,7 @@ a {
   font-size: 14px;
 }
 
-/* =========================
-   REPORT FORM
-========================= */
+/* REPORT FORM */
 
 .report-section {
   background:
@@ -496,9 +488,7 @@ a {
   color: #dc2626;
 }
 
-/* =========================
-   ITEMS
-========================= */
+/* PUBLIC ITEMS */
 
 .items-section {
   background: white;
@@ -609,9 +599,7 @@ a {
   transform: translateY(-2px);
 }
 
-/* =========================
-   ADMIN MODAL
-========================= */
+/* MODAL */
 
 .modal {
   display: none;
@@ -700,9 +688,7 @@ a {
   transform: rotate(90deg);
 }
 
-/* =========================
-   FOOTER
-========================= */
+/* FOOTER */
 
 .footer {
   position: relative;
@@ -733,9 +719,7 @@ a {
   font-size: 11px;
 }
 
-/* =========================
-   ACCESSIBILITY
-========================= */
+/* ACCESSIBILITY */
 
 button:focus-visible,
 a:focus-visible,
@@ -745,9 +729,7 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* RESPONSIVE */
 
 @media (max-width: 900px) {
   .header-inner {
@@ -867,6 +849,8 @@ textarea:focus-visible {
   }
 }
 
+/* REDUCED MOTION */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -877,9 +861,7 @@ textarea:focus-visible {
   }
 }
 
-/* ================================
-   ADMIN DASHBOARD
-================================ */
+/* ADMIN DASHBOARD */
 
 .admin-page {
   min-height: 100vh;
@@ -960,33 +942,61 @@ textarea:focus-visible {
   gap: 18px;
 }
 
+/* แก้การ์ดรายการ Admin */
+
 .admin-item-card {
   display: grid;
-  grid-template-columns: 190px 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden;
   background: #fff;
-  padding: 18px;
+  border: 1px solid #e5eaf2;
   border-radius: 16px;
   box-shadow: 0 3px 15px rgba(20, 50, 90, .06);
 }
 
-.admin-item-image,
-.admin-no-image {
+/* รูปภาพ Admin */
+
+.admin-item-image {
+  display: block;
   width: 100%;
-  height: 180px;
-  object-fit: cover;
+  height: 260px;
+  min-width: 0;
+  object-fit: contain;
+  object-position: center;
   border-radius: 12px;
-  background: #e8eef6;
+  background: #eef2f7;
 }
 
+/* กรณีไม่มีรูป */
+
 .admin-no-image {
-  display: grid;
-  place-items: center;
+  width: 100%;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eef2f7;
   color: #64748b;
 }
 
+/* รายละเอียดรายการ */
+
 .admin-item-content {
   min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.admin-item-content h2,
+.admin-item-content h3,
+.admin-item-content p {
+  overflow-wrap: anywhere;
 }
 
 .admin-item-top {
@@ -1025,13 +1035,32 @@ textarea:focus-visible {
   color: #b42318;
 }
 
+/* ข้อมูลผู้แจ้ง */
+
 .admin-contact {
+  width: 100%;
   background: #f4f7fb;
-  padding: 12px;
+  padding: 14px;
   border-radius: 10px;
   margin: 12px 0;
   overflow-wrap: anywhere;
 }
+
+/* ช่องหมายเหตุ */
+
+.admin-item-content textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 70px;
+  padding: 10px 12px;
+  border: 1px solid #d5deea;
+  border-radius: 9px;
+  resize: vertical;
+  background: #fff;
+}
+
+/* ปุ่มจัดการ */
 
 .admin-actions {
   display: flex;
@@ -1046,6 +1075,12 @@ textarea:focus-visible {
   padding: 9px 14px;
   cursor: pointer;
   font-weight: 600;
+  transition: .2s;
+}
+
+.admin-action-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(.96);
 }
 
 .approve-button {
@@ -1076,6 +1111,8 @@ textarea:focus-visible {
   color: #64748b;
 }
 
+/* ADMIN RESPONSIVE */
+
 @media (max-width: 800px) {
   .admin-stats {
     grid-template-columns: repeat(2, 1fr);
@@ -1083,11 +1120,14 @@ textarea:focus-visible {
 
   .admin-item-card {
     grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 15px;
   }
 
   .admin-item-image,
   .admin-no-image {
-    height: 220px;
+    width: 100%;
+    height: 260px;
   }
 }
 
@@ -1102,5 +1142,19 @@ textarea:focus-visible {
 
   .admin-stat-card {
     padding: 14px;
+  }
+
+  .admin-item-image,
+  .admin-no-image {
+    height: 210px;
+  }
+
+  .admin-actions {
+    gap: 7px;
+  }
+
+  .admin-action-button {
+    padding: 8px 10px;
+    font-size: 12px;
   }
 }
