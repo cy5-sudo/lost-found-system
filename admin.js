@@ -231,7 +231,7 @@ function statusText(status) {
 }
 
 // =========================================
-// แสดงรายการ
+// แสดงรายการทั้งหมด
 // =========================================
 
 function displayAdminItems() {
@@ -257,18 +257,27 @@ function displayAdminItems() {
   container.innerHTML = items.map(item => `
     <article class="admin-item-card">
 
+      <!-- ส่วนรูปภาพ -->
       <div class="admin-item-image">
         ${
           item.imageURL
-            ? `<img
+            ? `
+              <img
+                class="admin-item-image-photo"
                 src="${escapeHTML(item.imageURL)}"
                 alt="รูปสิ่งของ"
                 loading="lazy"
-              >`
-            : `<div class="admin-no-image">ไม่มีรูปภาพ</div>`
+              >
+            `
+            : `
+              <div class="admin-no-image">
+                ไม่มีรูปภาพ
+              </div>
+            `
         }
       </div>
 
+      <!-- ส่วนรายละเอียด -->
       <div class="admin-item-content">
 
         <div class="admin-item-top">
@@ -285,24 +294,32 @@ function displayAdminItems() {
 
         <p>${escapeHTML(item.description || "-")}</p>
 
-        <p><strong>สถานที่:</strong>
+        <p>
+          <strong>สถานที่:</strong>
           ${escapeHTML(item.location || "-")}
         </p>
 
-        <p><strong>วันที่:</strong>
+        <p>
+          <strong>วันที่:</strong>
           ${escapeHTML(item.itemDate || "-")}
         </p>
 
+        <!-- ข้อมูลผู้แจ้ง -->
         <div class="admin-contact">
           <h4>ข้อมูลผู้แจ้ง (สำหรับ Admin)</h4>
-          <p><strong>ชื่อ:</strong>
+
+          <p>
+            <strong>ชื่อ:</strong>
             ${escapeHTML(item.reporterName || "-")}
           </p>
-          <p><strong>ติดต่อ:</strong>
+
+          <p>
+            <strong>ติดต่อ:</strong>
             ${escapeHTML(item.contact || "-")}
           </p>
         </div>
 
+        <!-- หมายเหตุ -->
         <label for="note-${escapeHTML(item.id)}">
           หมายเหตุ Admin
         </label>
@@ -313,6 +330,7 @@ function displayAdminItems() {
           placeholder="บันทึกหมายเหตุ..."
         >${escapeHTML(item.adminNote || "")}</textarea>
 
+        <!-- ปุ่มจัดการ -->
         <div class="admin-actions">
 
           <button
@@ -467,11 +485,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (token) {
     showDashboard();
     await loadAdminItems();
-
-    if (!adminItems.length &&
-        document.getElementById("adminItems").textContent.includes("Session")) {
-      showLogin();
-    }
   } else {
     showLogin();
   }
