@@ -1,10 +1,12 @@
 
 /* ====================================
    LOST & FOUND SYSTEM
-   APP.JS - รองรับหน้าแยก LOST / FOUND
+   APP.JS - LOST / FOUND / BROWSE
 ==================================== */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwnFBR_-3YDH2D9M5z9DItIrRNC_2v50Gm47b2tgUGcBfgcLCKFl9UyrrRAtGZ19FU8/exec";
+
+let allPublicItems = [];
 
 /* ====================================
    ตรวจสอบประเภทหน้าปัจจุบัน
@@ -19,13 +21,8 @@ function getPageType() {
 
     const path = window.location.pathname.toLowerCase();
 
-    if (path.endsWith("/found.html") || path.endsWith("found.html")) {
-        return "found";
-    }
-
-    if (path.endsWith("/lost.html") || path.endsWith("lost.html")) {
-        return "lost";
-    }
+    if (path.endsWith("found.html")) return "found";
+    if (path.endsWith("lost.html")) return "lost";
 
     return null;
 }
@@ -72,22 +69,68 @@ async function loadItems() {
             throw new Error(result.message || "โหลดข้อมูลไม่สำเร็จ");
         }
 
+        allPublicItems = Array.isArray(result.items)
+            ? result.items
+            : [];
+
         const pageType = getPageType();
-        let items = Array.isArray(result.items) ? result.items : [];
 
-        // หน้า found แสดงเฉพาะสิ่งของที่เก็บได้
-        // หน้า lost แสดงเฉพาะสิ่งของที่ทำหาย
         if (pageType) {
-            items = items.filter(item => item.type === pageType);
+            displayItems(
+                allPublicItems.filter(item => item.type === pageType)
+            );
+        } else {
+            // หน้า browse แสดงรายการทั้งสองประเภท
+            applySearch();
         }
-
-        displayItems(items);
 
     } catch (error) {
         container.innerHTML =
             "<p class='error-message'>ไม่สามารถโหลดรายการได้ กรุณาลองใหม่อีกครั้ง</p>";
 
         console.error("Load items error:", error);
+    }
+}
+
+/* ====================================
+   ค้นหาและกรองหมวดหมู่
+==================================== */
+
+function applySearch() {
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const count = document.getElementById("searchCount");
+
+    if (!searchInput || !categoryFilter) return;
+
+    const keyword = searchInput.value
+        .trim()
+        .toLowerCase();
+
+    const category = categoryFilter.value;
+
+    let filteredItems = allPublicItems.filter(item => {
+
+        const matchesCategory =
+            category === "all" || item.type === category;
+
+        const searchableText = [
+            item.itemName,
+            item.description,
+            item.location
+        ].join(" ").toLowerCase();
+
+        const matchesKeyword =
+            searchableText.includes(keyword);
+
+        return matchesCategory && matchesKeyword;
+    });
+
+    displayItems(filteredItems);
+
+    if (count) {
+        count.textContent =
+            `พบรายการ ${filteredItems.length} รายการ`;
     }
 }
 
@@ -101,8 +144,12 @@ function displayItems(items) {
     if (!container) return;
 
     if (!Array.isArray(items) || items.length === 0) {
-        container.innerHTML =
-            "<p>ยังไม่มีรายการสิ่งของที่ได้รับอนุมัติ</p>";
+        container.innerHTML = `
+            <div class="empty-message">
+                <h3>ไม่พบรายการสิ่งของ</h3>
+                <p>ลองเปลี่ยนคำค้นหาหรือเลือกหมวดหมู่อื่น</p>
+            </div>
+        `;
         return;
     }
 
@@ -155,7 +202,6 @@ function displayItems(items) {
 
 /* ====================================
    เปลี่ยนประเภทการแจ้ง
-   ใช้รองรับหน้าเดิมที่มีปุ่มเลือกประเภท
 ==================================== */
 
 function selectType(type) {
@@ -324,7 +370,6 @@ async function submitReport(event) {
 
         form.reset();
 
-        // คืนค่าประเภทเดิมของหน้านี้หลังล้างแบบฟอร์ม
         const itemType = document.getElementById("itemType");
 
         if (itemType) {
@@ -356,9 +401,21 @@ async function submitReport(event) {
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // โหลดรายการเฉพาะประเภทของหน้านั้น
     loadItems();
 
+    // ระบบค้นหา ใช้เฉพาะหน้า browse.html
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", applySearch);
+    }
+
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", applySearch);
+    }
+
+    // ระบบแบบฟอร์ม ใช้หน้า found.html และ lost.html
     const form = document.getElementById("reportForm");
 
     if (form) {
