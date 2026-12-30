@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ค้นหาสิ่งของ | ระบบแจ้งของหายและของที่เก็บได้</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container">
+        <h1>ระบบแจ้งของหายและของที่เก็บได้</h1>
+        <nav class="navigation">
+            <a href="index.html">หน้าแรก</a>
+            <a href="found.html">ฉันเก็บของได้</a>
+            <a href="lost.html">ฉันทำของหาย</a>
+            <a href="browse.html">ค้นหาสิ่งของ</a>
+            <a href="admin.html">ผู้ดูแลระบบ</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h2>🔎 ค้นหาสิ่งของที่มีผู้แจ้ง</h2>
+        <p>ตรวจสอบว่ามีผู้แจ้งพบสิ่งของหรือแจ้งทำของหายไว้หรือไม่</p>
+    </section>
+
+    <section class="form-section">
+        <h2>ค้นหารายการสิ่งของ</h2>
+
+        <label for="searchInput">ค้นหาชื่อสิ่งของหรือรายละเอียด</label>
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="เช่น กระเป๋า โทรศัพท์ กุญแจ"
+        >
+
+        <label for="categoryFilter">เลือกหมวดหมู่</label>
+        <select id="categoryFilter">
+            <option value="all">แสดงทั้งหมด</option>
+            <option value="found">สิ่งของที่มีคนเก็บได้</option>
+            <option value="lost">สิ่งของที่มีคนแจ้งหาย</option>
+        </select>
+
+        <p id="searchCount">กำลังโหลดรายการ...</p>
+    </section>
+
+    <section class="items-section">
+        <h2>รายการสิ่งของ</h2>
+
+        <div id="itemsList">
+            <p>กำลังโหลดรายการสิ่งของ...</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>ระบบแจ้งของหายและของที่เก็บได้</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
