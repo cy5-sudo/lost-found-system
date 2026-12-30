@@ -1,10 +1,34 @@
 
 /* ====================================
    LOST & FOUND SYSTEM
-   APP.JS
+   APP.JS - รองรับหน้าแยก LOST / FOUND
 ==================================== */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwnFBR_-3YDH2D9M5z9DItIrRNC_2v50Gm47b2tgUGcBfgcLCKFl9UyrrRAtGZ19FU8/exec";
+
+/* ====================================
+   ตรวจสอบประเภทหน้าปัจจุบัน
+==================================== */
+
+function getPageType() {
+    const itemType = document.getElementById("itemType");
+
+    if (itemType && ["found", "lost"].includes(itemType.value)) {
+        return itemType.value;
+    }
+
+    const path = window.location.pathname.toLowerCase();
+
+    if (path.endsWith("/found.html") || path.endsWith("found.html")) {
+        return "found";
+    }
+
+    if (path.endsWith("/lost.html") || path.endsWith("lost.html")) {
+        return "lost";
+    }
+
+    return null;
+}
 
 /* ====================================
    ป้องกัน HTML Injection
@@ -36,9 +60,7 @@ async function loadItems() {
     container.innerHTML = "<p>กำลังโหลดรายการสิ่งของ...</p>";
 
     try {
-        const response = await fetch(
-            API_URL + "?action=publicList"
-        );
+        const response = await fetch(API_URL + "?action=publicList");
 
         if (!response.ok) {
             throw new Error("ไม่สามารถเชื่อมต่อระบบได้");
@@ -50,7 +72,16 @@ async function loadItems() {
             throw new Error(result.message || "โหลดข้อมูลไม่สำเร็จ");
         }
 
-        displayItems(result.items || []);
+        const pageType = getPageType();
+        let items = Array.isArray(result.items) ? result.items : [];
+
+        // หน้า found แสดงเฉพาะสิ่งของที่เก็บได้
+        // หน้า lost แสดงเฉพาะสิ่งของที่ทำหาย
+        if (pageType) {
+            items = items.filter(item => item.type === pageType);
+        }
+
+        displayItems(items);
 
     } catch (error) {
         container.innerHTML =
@@ -124,9 +155,12 @@ function displayItems(items) {
 
 /* ====================================
    เปลี่ยนประเภทการแจ้ง
+   ใช้รองรับหน้าเดิมที่มีปุ่มเลือกประเภท
 ==================================== */
 
 function selectType(type) {
+    if (!["found", "lost"].includes(type)) return;
+
     const itemType = document.getElementById("itemType");
 
     if (!itemType) return;
@@ -176,10 +210,6 @@ function updateTypeDisplay(type) {
     }
 }
 
-/* ====================================
-   เปลี่ยนประเภทโดยไม่เลื่อนหน้า
-==================================== */
-
 function selectTypeWithoutScroll(type) {
     const itemType = document.getElementById("itemType");
 
@@ -221,8 +251,15 @@ async function submitReport(event) {
     const form = event.target;
     const button = document.getElementById("submitButton");
     const message = document.getElementById("formMessage");
+    const pageType = getPageType();
 
     if (!button || !message) return;
+
+    if (!pageType) {
+        message.textContent = "ไม่สามารถระบุประเภทการแจ้งได้";
+        message.className = "error-message";
+        return;
+    }
 
     button.disabled = true;
     button.textContent = "กำลังส่งข้อมูล...";
@@ -236,7 +273,7 @@ async function submitReport(event) {
 
         const data = {
             action: "submit",
-            type: document.getElementById("itemType").value,
+            type: pageType,
             itemName: document.getElementById("itemName").value.trim(),
             description: document.getElementById("description").value.trim(),
             location: document.getElementById("location").value.trim(),
@@ -287,7 +324,18 @@ async function submitReport(event) {
 
         form.reset();
 
-        selectTypeWithoutScroll("found");
+        // คืนค่าประเภทเดิมของหน้านี้หลังล้างแบบฟอร์ม
+        const itemType = document.getElementById("itemType");
+
+        if (itemType) {
+            itemType.value = pageType;
+        }
+
+        updateTypeDisplay(pageType);
+
+        button.textContent = pageType === "found"
+            ? "แจ้งสิ่งของที่เก็บได้"
+            : "แจ้งสิ่งของที่ทำหาย";
 
     } catch (error) {
         message.textContent =
@@ -299,7 +347,6 @@ async function submitReport(event) {
 
     } finally {
         button.disabled = false;
-        button.textContent = "ลงประกาศ";
     }
 }
 
@@ -309,6 +356,7 @@ async function submitReport(event) {
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    // โหลดรายการเฉพาะประเภทของหน้านั้น
     loadItems();
 
     const form = document.getElementById("reportForm");
@@ -317,6 +365,18 @@ document.addEventListener("DOMContentLoaded", () => {
         form.addEventListener("submit", submitReport);
     }
 
-    selectTypeWithoutScroll("found");
+    const pageType = getPageType();
+
+    if (pageType) {
+        updateTypeDisplay(pageType);
+
+        const button = document.getElementById("submitButton");
+
+        if (button) {
+            button.textContent = pageType === "found"
+                ? "แจ้งสิ่งของที่เก็บได้"
+                : "แจ้งสิ่งของที่ทำหาย";
+        }
+    }
 
 });
