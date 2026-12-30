@@ -51,7 +51,7 @@ function displayItems(items) {
 
       <div class="item-content">
         <span class="item-type">
-          ${item.type === "found" ? "พบของ" : "ของหาย"}
+          ${item.type === "found" ? "ฉันเก็บของได้" : "ฉันทำของหาย"}
         </span>
 
         <h3>${escapeHTML(item.itemName)}</h3>
@@ -88,7 +88,7 @@ function selectType(type) {
   document.getElementById("itemType").value = type;
 
   document.getElementById("formTitle").textContent =
-    type === "found" ? "แจ้งพบของ" : "แจ้งของหาย";
+    type === "found" ? "ฉันเก็บของได้" : "ฉันทำของหาย";
 
   document.getElementById("reportForm").scrollIntoView({
     behavior: "smooth"
