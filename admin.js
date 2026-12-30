@@ -4,9 +4,14 @@
 ========================================= */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwnFBR_-3YDH2D9M5z9DItIrRNC_2v50Gm47b2tgUGcBfgcLCKFl9UyrrRAtGZ19FU8/exec";
+
 const TOKEN_KEY = "lost_found_admin_token";
 
 let adminItems = [];
+
+// =========================================
+// เรียกใช้งาน API
+// =========================================
 
 async function adminRequest(data) {
   const response = await fetch(API_URL, {
@@ -18,13 +23,19 @@ async function adminRequest(data) {
 
   if (!result.success) {
     if (result.message && result.message.includes("Session")) {
-      logoutAdmin();
+      sessionStorage.removeItem(TOKEN_KEY);
+      showLogin();
     }
+
     throw new Error(result.message || "เกิดข้อผิดพลาด");
   }
 
   return result;
 }
+
+// =========================================
+// ป้องกัน HTML Injection
+// =========================================
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -36,15 +47,23 @@ function escapeHTML(value) {
   })[char]);
 }
 
+// =========================================
+// แสดงข้อความ
+// =========================================
+
 function showMessage(message, type = "error") {
   const element = document.getElementById("adminMessage");
+
   if (!element) return;
 
   element.textContent = message;
-  element.className = type === "success"
-    ? "success-message"
-    : "error-message";
+  element.className =
+    type === "success" ? "success-message" : "error-message";
 }
+
+// =========================================
+// สลับหน้า Login / Dashboard
+// =========================================
 
 function showDashboard() {
   document.getElementById("loginSection").hidden = true;
@@ -59,7 +78,7 @@ function showLogin() {
 }
 
 // =========================================
-// LOGIN
+// เข้าสู่ระบบ
 // =========================================
 
 async function loginAdmin(event) {
@@ -71,13 +90,14 @@ async function loginAdmin(event) {
 
   button.disabled = true;
   button.textContent = "กำลังเข้าสู่ระบบ...";
+
   showMessage("");
 
   try {
     const result = await adminRequest({
       action: "adminLogin",
-      username,
-      password
+      username: username,
+      password: password
     });
 
     if (!result.token) {
@@ -92,6 +112,7 @@ async function loginAdmin(event) {
 
   } catch (error) {
     showMessage(error.message || "เข้าสู่ระบบไม่สำเร็จ");
+
   } finally {
     button.disabled = false;
     button.textContent = "เข้าสู่ระบบ";
@@ -99,7 +120,7 @@ async function loginAdmin(event) {
 }
 
 // =========================================
-// LOGOUT
+// ออกจากระบบ
 // =========================================
 
 async function logoutAdmin() {
@@ -111,7 +132,7 @@ async function logoutAdmin() {
         method: "POST",
         body: JSON.stringify({
           action: "adminLogout",
-          token
+          token: token
         })
       });
     } catch (error) {
@@ -130,11 +151,12 @@ async function logoutAdmin() {
 }
 
 // =========================================
-// LOAD ITEMS
+// โหลดรายการทั้งหมด
 // =========================================
 
 async function loadAdminItems() {
   const container = document.getElementById("adminItems");
+
   container.innerHTML = "กำลังโหลดข้อมูล...";
 
   try {
@@ -146,7 +168,7 @@ async function loadAdminItems() {
 
     const result = await adminRequest({
       action: "adminList",
-      token
+      token: token
     });
 
     adminItems = result.items || [];
@@ -164,19 +186,32 @@ async function loadAdminItems() {
 }
 
 // =========================================
-// STATISTICS
+// สรุปจำนวนรายการ
 // =========================================
 
 function updateStatistics() {
   const count = status =>
     adminItems.filter(item => item.status === status).length;
 
-  document.getElementById("totalCount").textContent = adminItems.length;
-  document.getElementById("pendingCount").textContent = count("pending");
-  document.getElementById("approvedCount").textContent = count("approved");
-  document.getElementById("returnedCount").textContent = count("returned");
-  document.getElementById("rejectedCount").textContent = count("rejected");
+  document.getElementById("totalCount").textContent =
+    adminItems.length;
+
+  document.getElementById("pendingCount").textContent =
+    count("pending");
+
+  document.getElementById("approvedCount").textContent =
+    count("approved");
+
+  document.getElementById("returnedCount").textContent =
+    count("returned");
+
+  document.getElementById("rejectedCount").textContent =
+    count("rejected");
 }
+
+// =========================================
+// ชื่อสถานะภาษาไทย
+// =========================================
 
 function statusText(status) {
   const statuses = {
@@ -190,7 +225,7 @@ function statusText(status) {
 }
 
 // =========================================
-// DISPLAY ITEMS
+// แสดงรายการทั้งหมด
 // =========================================
 
 function displayAdminItems() {
@@ -218,11 +253,19 @@ function displayAdminItems() {
       <div class="admin-item-image">
         ${
           item.imageURL
-            ? `<img class="admin-item-image-photo"
-                 src="${escapeHTML(item.imageURL)}"
-                 alt="รูปสิ่งของ"
-                 loading="lazy">`
-            : `<div class="admin-no-image">ไม่มีรูปภาพ</div>`
+            ? `
+              <img
+                class="admin-item-image-photo"
+                src="${escapeHTML(item.imageURL)}"
+                alt="รูปสิ่งของ"
+                loading="lazy"
+              >
+            `
+            : `
+              <div class="admin-no-image">
+                ไม่มีรูปภาพ
+              </div>
+            `
         }
       </div>
 
@@ -230,7 +273,9 @@ function displayAdminItems() {
 
         <div class="admin-item-top">
           <span class="item-type">
-            ${item.type === "found" ? "📦 ฉันเก็บของได้" : "🔍 ฉันทำของหาย"}
+            ${item.type === "found"
+              ? "📦 ฉันเก็บของได้"
+              : "🔍 ฉันทำของหาย"}
           </span>
 
           <span class="admin-status status-${escapeHTML(item.status)}">
@@ -239,6 +284,7 @@ function displayAdminItems() {
         </div>
 
         <h3>${escapeHTML(item.itemName)}</h3>
+
         <p>${escapeHTML(item.description || "-")}</p>
 
         <p>
@@ -279,9 +325,10 @@ function displayAdminItems() {
 
           <button
             type="button"
-            class="admin-action-button"
+            class="admin-action-button edit-button"
             data-id="${escapeHTML(item.id)}"
-            data-action="edit">
+            data-action="edit"
+          >
             ✏️ แก้ไขข้อมูล
           </button>
 
@@ -289,7 +336,8 @@ function displayAdminItems() {
             type="button"
             class="admin-action-button approve-button"
             data-id="${escapeHTML(item.id)}"
-            data-status="approved">
+            data-status="approved"
+          >
             อนุมัติประกาศ
           </button>
 
@@ -297,7 +345,8 @@ function displayAdminItems() {
             type="button"
             class="admin-action-button returned-button"
             data-id="${escapeHTML(item.id)}"
-            data-status="returned">
+            data-status="returned"
+          >
             ส่งคืนเจ้าของแล้ว
           </button>
 
@@ -305,7 +354,8 @@ function displayAdminItems() {
             type="button"
             class="admin-action-button reject-button"
             data-id="${escapeHTML(item.id)}"
-            data-status="rejected">
+            data-status="rejected"
+          >
             ไม่อนุมัติ
           </button>
 
@@ -313,7 +363,8 @@ function displayAdminItems() {
             type="button"
             class="admin-action-button delete-button"
             data-id="${escapeHTML(item.id)}"
-            data-action="delete">
+            data-action="delete"
+          >
             ลบรายการ
           </button>
 
@@ -324,14 +375,21 @@ function displayAdminItems() {
 }
 
 // =========================================
-// OPEN / CLOSE EDIT MODAL
+// เปิดหน้าต่างแก้ไขข้อมูล
 // =========================================
 
 function openEditModal(id) {
-  const item = adminItems.find(item => String(item.id) === String(id));
+  const item = adminItems.find(item => item.id === id);
 
   if (!item) {
-    alert("ไม่พบข้อมูลรายการนี้");
+    alert("ไม่พบรายการที่ต้องการแก้ไข");
+    return;
+  }
+
+  const modal = document.getElementById("editModal");
+
+  if (!modal) {
+    alert("ไม่พบหน้าต่างแก้ไข กรุณาตรวจสอบ admin.html");
     return;
   }
 
@@ -339,22 +397,39 @@ function openEditModal(id) {
   document.getElementById("editItemName").value = item.itemName || "";
   document.getElementById("editDescription").value = item.description || "";
   document.getElementById("editLocation").value = item.location || "";
+
+  const date = String(item.itemDate || "").substring(0, 10);
   document.getElementById("editItemDate").value =
-    String(item.itemDate || "").substring(0, 10);
-  document.getElementById("editReporterName").value = item.reporterName || "";
-  document.getElementById("editContact").value = item.contact || "";
+    /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "";
+
+  document.getElementById("editReporterName").value =
+    item.reporterName || "";
+
+  document.getElementById("editContact").value =
+    item.contact || "";
 
   document.getElementById("editMessage").textContent = "";
-  document.getElementById("editModal").hidden = false;
-}
 
-function closeEditModal() {
-  const modal = document.getElementById("editModal");
-  if (modal) modal.hidden = true;
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
 }
 
 // =========================================
-// SAVE EDIT
+// ปิดหน้าต่างแก้ไข
+// =========================================
+
+function closeEditModal() {
+  const modal = document.getElementById("editModal");
+
+  if (modal) {
+    modal.hidden = true;
+  }
+
+  document.body.style.overflow = "";
+}
+
+// =========================================
+// บันทึกข้อมูลที่แก้ไข
 // =========================================
 
 async function saveEditedItem(event) {
@@ -363,49 +438,55 @@ async function saveEditedItem(event) {
   const button = document.getElementById("saveEditButton");
   const message = document.getElementById("editMessage");
 
-  const data = {
-    action: "adminEdit",
-    token: sessionStorage.getItem(TOKEN_KEY),
-    id: document.getElementById("editItemId").value,
-    itemName: document.getElementById("editItemName").value.trim(),
-    description: document.getElementById("editDescription").value.trim(),
-    location: document.getElementById("editLocation").value.trim(),
-    itemDate: document.getElementById("editItemDate").value,
-    reporterName: document.getElementById("editReporterName").value.trim(),
-    contact: document.getElementById("editContact").value.trim()
-  };
-
-  if (!data.itemName || !data.reporterName || !data.contact) {
-    message.textContent = "กรุณากรอกชื่อสิ่งของ ชื่อผู้แจ้ง และช่องทางติดต่อ";
-    return;
-  }
-
   button.disabled = true;
-  button.textContent = "กำลังบันทึก...";
-  message.textContent = "";
+  message.textContent = "กำลังบันทึกข้อมูล...";
 
   try {
-    await adminRequest(data);
+    await adminRequest({
+      action: "adminEdit",
+      token: sessionStorage.getItem(TOKEN_KEY),
+
+      id: document.getElementById("editItemId").value,
+
+      itemName:
+        document.getElementById("editItemName").value.trim(),
+
+      description:
+        document.getElementById("editDescription").value.trim(),
+
+      location:
+        document.getElementById("editLocation").value.trim(),
+
+      itemDate:
+        document.getElementById("editItemDate").value,
+
+      reporterName:
+        document.getElementById("editReporterName").value.trim(),
+
+      contact:
+        document.getElementById("editContact").value.trim()
+    });
 
     alert("แก้ไขข้อมูลเรียบร้อยแล้ว");
+
     closeEditModal();
     await loadAdminItems();
 
   } catch (error) {
-    message.textContent =
-      error.message || "บันทึกข้อมูลไม่สำเร็จ";
+    message.textContent = error.message || "บันทึกไม่สำเร็จ";
+
   } finally {
     button.disabled = false;
-    button.textContent = "บันทึกการแก้ไข";
   }
 }
 
 // =========================================
-// UPDATE STATUS
+// เปลี่ยนสถานะ
 // =========================================
 
 async function updateItemStatus(id, status) {
-  const item = adminItems.find(item => String(item.id) === String(id));
+  const item = adminItems.find(item => item.id === id);
+
   if (!item) return;
 
   const noteElement = document.getElementById("note-" + id);
@@ -423,9 +504,9 @@ async function updateItemStatus(id, status) {
     await adminRequest({
       action: "adminUpdate",
       token: sessionStorage.getItem(TOKEN_KEY),
-      id,
-      status,
-      adminNote
+      id: id,
+      status: status,
+      adminNote: adminNote
     });
 
     alert("บันทึกสถานะเรียบร้อยแล้ว");
@@ -437,11 +518,13 @@ async function updateItemStatus(id, status) {
 }
 
 // =========================================
-// DELETE ITEM
+// ลบรายการ
 // =========================================
 
 async function deleteItem(id) {
-  if (!confirm("คุณต้องการลบประกาศนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้")) {
+  if (!confirm(
+    "คุณต้องการลบประกาศนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้"
+  )) {
     return;
   }
 
@@ -449,7 +532,7 @@ async function deleteItem(id) {
     await adminRequest({
       action: "adminDelete",
       token: sessionStorage.getItem(TOKEN_KEY),
-      id
+      id: id
     });
 
     alert("ลบรายการเรียบร้อยแล้ว");
@@ -461,11 +544,12 @@ async function deleteItem(id) {
 }
 
 // =========================================
-// BUTTON EVENTS
+// คลิกปุ่มจัดการรายการ
 // =========================================
 
 function handleAdminItemClick(event) {
   const button = event.target.closest("button[data-id]");
+
   if (!button) return;
 
   const id = button.dataset.id;
@@ -486,10 +570,11 @@ function handleAdminItemClick(event) {
 }
 
 // =========================================
-// START SYSTEM
+// เริ่มต้นระบบ
 // =========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
+
   document.getElementById("adminLoginForm")
     .addEventListener("submit", loginAdmin);
 
@@ -505,6 +590,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("adminItems")
     .addEventListener("click", handleAdminItemClick);
 
+  // เชื่อมต่อหน้าต่างแก้ไข
   document.getElementById("editForm")
     .addEventListener("submit", saveEditedItem);
 
@@ -515,12 +601,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     .addEventListener("click", closeEditModal);
 
   document.getElementById("editModal")
-    .addEventListener("click", event => {
+    .addEventListener("click", function(event) {
       if (event.target.id === "editModal") {
         closeEditModal();
       }
     });
 
+  // ตรวจสอบ Session เดิม
   const token = sessionStorage.getItem(TOKEN_KEY);
 
   if (token) {
@@ -529,4 +616,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   } else {
     showLogin();
   }
+
 });
