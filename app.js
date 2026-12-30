@@ -1,4 +1,4 @@
-```javascript
+
 // ====================================
 // LOST & FOUND SYSTEM
 // ====================================
@@ -279,4 +279,4 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("reportForm")
     .addEventListener("submit", submitReport);
 });
-```
+
