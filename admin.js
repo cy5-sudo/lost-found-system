@@ -1,6 +1,7 @@
 
 /* =========================================
    LOST & FOUND - ADMIN SYSTEM
+   ระบบจัดการรายการแยกตามสถานะ
 ========================================= */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwnFBR_-3YDH2D9M5z9DItIrRNC_2v50Gm47b2tgUGcBfgcLCKFl9UyrrRAtGZ19FU8/exec";
@@ -8,6 +9,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwnFBR_-3YDH2D9M5z9DItI
 const TOKEN_KEY = "lost_found_admin_token";
 
 let adminItems = [];
+let currentAdminPage = "all";
 
 // =========================================
 // เรียกใช้งาน API
@@ -186,27 +188,34 @@ async function loadAdminItems() {
 }
 
 // =========================================
-// สรุปจำนวนรายการ
+// สรุปจำนวนรายการและตัวเลขบนเมนู
 // =========================================
 
 function updateStatistics() {
   const count = status =>
     adminItems.filter(item => item.status === status).length;
 
-  document.getElementById("totalCount").textContent =
-    adminItems.length;
+  const setCount = (id, value) => {
+    const element = document.getElementById(id);
 
-  document.getElementById("pendingCount").textContent =
-    count("pending");
+    if (element) {
+      element.textContent = value;
+    }
+  };
 
-  document.getElementById("approvedCount").textContent =
-    count("approved");
+  // ตัวเลขสรุป
+  setCount("totalCount", adminItems.length);
+  setCount("pendingCount", count("pending"));
+  setCount("approvedCount", count("approved"));
+  setCount("returnedCount", count("returned"));
+  setCount("rejectedCount", count("rejected"));
 
-  document.getElementById("returnedCount").textContent =
-    count("returned");
-
-  document.getElementById("rejectedCount").textContent =
-    count("rejected");
+  // ตัวเลขเมนูแต่ละหน้า
+  setCount("menuAllCount", adminItems.length);
+  setCount("menuPendingCount", count("pending"));
+  setCount("menuApprovedCount", count("approved"));
+  setCount("menuReturnedCount", count("returned"));
+  setCount("menuRejectedCount", count("rejected"));
 }
 
 // =========================================
@@ -225,12 +234,89 @@ function statusText(status) {
 }
 
 // =========================================
-// แสดงรายการทั้งหมด
+// เปลี่ยนหน้าเมนู Admin
+// =========================================
+
+function switchAdminPage(page) {
+  const validPages = [
+    "all",
+    "pending",
+    "approved",
+    "returned",
+    "rejected"
+  ];
+
+  if (!validPages.includes(page)) {
+    page = "all";
+  }
+
+  currentAdminPage = page;
+
+  const statusFilter = document.getElementById("statusFilter");
+
+  if (statusFilter) {
+    statusFilter.value = page;
+  }
+
+  // เปลี่ยนปุ่มเมนูที่กำลังเลือก
+  document.querySelectorAll("[data-page]").forEach(button => {
+    const active = button.dataset.page === page;
+
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
+  });
+
+  // เปลี่ยนหัวข้อหน้า
+  const pageInfo = {
+    all: {
+      title: "รายการทั้งหมด",
+      description: "รายการแจ้งของหายและแจ้งเก็บของได้ทั้งหมด"
+    },
+    pending: {
+      title: "รายการรอตรวจสอบ",
+      description: "รายการที่ส่งเข้ามาและรอผู้ดูแลระบบอนุมัติ"
+    },
+    approved: {
+      title: "รายการอนุมัติแล้ว",
+      description: "รายการที่ผ่านการอนุมัติให้แสดงบนเว็บไซต์"
+    },
+    returned: {
+      title: "รายการส่งคืนเจ้าของแล้ว",
+      description: "รายการที่ดำเนินการส่งคืนเจ้าของเรียบร้อยแล้ว"
+    },
+    rejected: {
+      title: "รายการไม่อนุมัติ",
+      description: "รายการที่ผู้ดูแลระบบไม่อนุมัติให้แสดง"
+    }
+  };
+
+  const info = pageInfo[page];
+
+  const title = document.getElementById("currentPageTitle");
+  const description = document.getElementById("currentPageDescription");
+  const heading = document.getElementById("listHeading");
+
+  if (title) title.textContent = info.title;
+  if (description) description.textContent = info.description;
+  if (heading) heading.textContent = info.title;
+
+  displayAdminItems();
+}
+
+// =========================================
+// แสดงรายการตามหน้าที่เลือก
 // =========================================
 
 function displayAdminItems() {
   const container = document.getElementById("adminItems");
-  const filter = document.getElementById("statusFilter").value;
+
+  if (!container) return;
+
+  const statusFilter = document.getElementById("statusFilter");
+
+  const filter = statusFilter
+    ? statusFilter.value
+    : currentAdminPage;
 
   const items = filter === "all"
     ? adminItems
@@ -241,7 +327,7 @@ function displayAdminItems() {
       <div class="admin-empty">
         <div style="font-size:42px">📭</div>
         <h3>ไม่พบรายการ</h3>
-        <p>ยังไม่มีข้อมูลในสถานะนี้</p>
+        <p>ยังไม่มีข้อมูลในหน้านี้</p>
       </div>
     `;
     return;
@@ -332,32 +418,50 @@ function displayAdminItems() {
             ✏️ แก้ไขข้อมูล
           </button>
 
-          <button
-            type="button"
-            class="admin-action-button approve-button"
-            data-id="${escapeHTML(item.id)}"
-            data-status="approved"
-          >
-            อนุมัติประกาศ
-          </button>
+          ${
+            item.status !== "approved" && item.status !== "returned"
+              ? `
+                <button
+                  type="button"
+                  class="admin-action-button approve-button"
+                  data-id="${escapeHTML(item.id)}"
+                  data-status="approved"
+                >
+                  อนุมัติประกาศ
+                </button>
+              `
+              : ""
+          }
 
-          <button
-            type="button"
-            class="admin-action-button returned-button"
-            data-id="${escapeHTML(item.id)}"
-            data-status="returned"
-          >
-            ส่งคืนเจ้าของแล้ว
-          </button>
+          ${
+            item.status !== "returned"
+              ? `
+                <button
+                  type="button"
+                  class="admin-action-button returned-button"
+                  data-id="${escapeHTML(item.id)}"
+                  data-status="returned"
+                >
+                  ส่งคืนเจ้าของแล้ว
+                </button>
+              `
+              : ""
+          }
 
-          <button
-            type="button"
-            class="admin-action-button reject-button"
-            data-id="${escapeHTML(item.id)}"
-            data-status="rejected"
-          >
-            ไม่อนุมัติ
-          </button>
+          ${
+            item.status !== "rejected"
+              ? `
+                <button
+                  type="button"
+                  class="admin-action-button reject-button"
+                  data-id="${escapeHTML(item.id)}"
+                  data-status="rejected"
+                >
+                  ไม่อนุมัติ
+                </button>
+              `
+              : ""
+          }
 
           <button
             type="button"
@@ -379,7 +483,7 @@ function displayAdminItems() {
 // =========================================
 
 function openEditModal(id) {
-  const item = adminItems.find(item => item.id === id);
+  const item = adminItems.find(item => String(item.id) === String(id));
 
   if (!item) {
     alert("ไม่พบรายการที่ต้องการแก้ไข");
@@ -399,6 +503,7 @@ function openEditModal(id) {
   document.getElementById("editLocation").value = item.location || "";
 
   const date = String(item.itemDate || "").substring(0, 10);
+
   document.getElementById("editItemDate").value =
     /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "";
 
@@ -485,7 +590,9 @@ async function saveEditedItem(event) {
 // =========================================
 
 async function updateItemStatus(id, status) {
-  const item = adminItems.find(item => item.id === id);
+  const item = adminItems.find(
+    item => String(item.id) === String(id)
+  );
 
   if (!item) return;
 
@@ -510,6 +617,8 @@ async function updateItemStatus(id, status) {
     });
 
     alert("บันทึกสถานะเรียบร้อยแล้ว");
+
+    // โหลดข้อมูลใหม่ ตัวเลขและรายการแต่ละหน้าจะอัปเดต
     await loadAdminItems();
 
   } catch (error) {
@@ -536,6 +645,7 @@ async function deleteItem(id) {
     });
 
     alert("ลบรายการเรียบร้อยแล้ว");
+
     await loadAdminItems();
 
   } catch (error) {
@@ -575,37 +685,67 @@ function handleAdminItemClick(event) {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  document.getElementById("adminLoginForm")
-    .addEventListener("submit", loginAdmin);
+  const loginForm = document.getElementById("adminLoginForm");
+  const logoutButton = document.getElementById("logoutButton");
+  const refreshButton = document.getElementById("refreshButton");
+  const statusFilter = document.getElementById("statusFilter");
+  const itemsContainer = document.getElementById("adminItems");
 
-  document.getElementById("logoutButton")
-    .addEventListener("click", logoutAdmin);
+  if (loginForm) {
+    loginForm.addEventListener("submit", loginAdmin);
+  }
 
-  document.getElementById("refreshButton")
-    .addEventListener("click", loadAdminItems);
+  if (logoutButton) {
+    logoutButton.addEventListener("click", logoutAdmin);
+  }
 
-  document.getElementById("statusFilter")
-    .addEventListener("change", displayAdminItems);
+  if (refreshButton) {
+    refreshButton.addEventListener("click", loadAdminItems);
+  }
 
-  document.getElementById("adminItems")
-    .addEventListener("click", handleAdminItemClick);
+  if (statusFilter) {
+    statusFilter.addEventListener("change", () => {
+      currentAdminPage = statusFilter.value;
+      displayAdminItems();
+    });
+  }
 
-  // เชื่อมต่อหน้าต่างแก้ไข
-  document.getElementById("editForm")
-    .addEventListener("submit", saveEditedItem);
+  if (itemsContainer) {
+    itemsContainer.addEventListener("click", handleAdminItemClick);
+  }
 
-  document.getElementById("closeEditModal")
-    .addEventListener("click", closeEditModal);
+  // เมนูแยกหน้าตามสถานะ
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+      switchAdminPage(button.dataset.page);
+    });
+  });
 
-  document.getElementById("cancelEditButton")
-    .addEventListener("click", closeEditModal);
+  // หน้าต่างแก้ไข
+  const editForm = document.getElementById("editForm");
+  const closeButton = document.getElementById("closeEditModal");
+  const cancelButton = document.getElementById("cancelEditButton");
+  const editModal = document.getElementById("editModal");
 
-  document.getElementById("editModal")
-    .addEventListener("click", function(event) {
-      if (event.target.id === "editModal") {
+  if (editForm) {
+    editForm.addEventListener("submit", saveEditedItem);
+  }
+
+  if (closeButton) {
+    closeButton.addEventListener("click", closeEditModal);
+  }
+
+  if (cancelButton) {
+    cancelButton.addEventListener("click", closeEditModal);
+  }
+
+  if (editModal) {
+    editModal.addEventListener("click", event => {
+      if (event.target === editModal) {
         closeEditModal();
       }
     });
+  }
 
   // ตรวจสอบ Session เดิม
   const token = sessionStorage.getItem(TOKEN_KEY);
