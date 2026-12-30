@@ -1,4 +1,4 @@
-
+```javascript
 /* =========================================
    LOST & FOUND - ADMIN SYSTEM
 ========================================= */
@@ -221,10 +221,10 @@ function updateStatistics() {
 
 function statusText(status) {
   const statuses = {
-    pending: "รออนุมัติ",
-    approved: "อนุมัติแล้ว",
-    returned: "รับคืนแล้ว",
-    rejected: "ปฏิเสธ"
+    pending: "รอตรวจสอบ",
+    approved: "อนุมัติให้แสดงแล้ว",
+    returned: "ส่งคืนเจ้าของแล้ว",
+    rejected: "ไม่อนุมัติ"
   };
 
   return statuses[status] || status;
@@ -282,7 +282,7 @@ function displayAdminItems() {
 
         <div class="admin-item-top">
           <span class="item-type">
-            ${item.type === "found" ? "พบของ" : "ของหาย"}
+            ${item.type === "found" ? "📦 ฉันเก็บของได้" : "🔍 ฉันทำของหาย"}
           </span>
 
           <span class="admin-status status-${escapeHTML(item.status)}">
@@ -306,7 +306,7 @@ function displayAdminItems() {
 
         <!-- ข้อมูลผู้แจ้ง -->
         <div class="admin-contact">
-          <h4>ข้อมูลผู้แจ้ง (สำหรับ Admin)</h4>
+          <h4>ข้อมูลผู้แจ้ง (สำหรับผู้ดูแลระบบเท่านั้น)</h4>
 
           <p>
             <strong>ชื่อ:</strong>
@@ -314,14 +314,14 @@ function displayAdminItems() {
           </p>
 
           <p>
-            <strong>ติดต่อ:</strong>
+            <strong>ช่องทางติดต่อ:</strong>
             ${escapeHTML(item.contact || "-")}
           </p>
         </div>
 
         <!-- หมายเหตุ -->
         <label for="note-${escapeHTML(item.id)}">
-          หมายเหตุ Admin
+          หมายเหตุผู้ดูแลระบบ
         </label>
 
         <textarea
@@ -339,7 +339,7 @@ function displayAdminItems() {
             data-id="${escapeHTML(item.id)}"
             data-status="approved"
           >
-            อนุมัติ
+            อนุมัติประกาศ
           </button>
 
           <button
@@ -348,7 +348,7 @@ function displayAdminItems() {
             data-id="${escapeHTML(item.id)}"
             data-status="returned"
           >
-            รับคืนแล้ว
+            ส่งคืนเจ้าของแล้ว
           </button>
 
           <button
@@ -357,7 +357,7 @@ function displayAdminItems() {
             data-id="${escapeHTML(item.id)}"
             data-status="rejected"
           >
-            ปฏิเสธ
+            ไม่อนุมัติ
           </button>
 
           <button
@@ -388,9 +388,9 @@ async function updateItemStatus(id, status) {
   const adminNote = noteElement ? noteElement.value : "";
 
   const message = {
-    approved: "ยืนยันอนุมัติรายการนี้หรือไม่?",
-    returned: "ยืนยันว่ารายการนี้รับคืนแล้วหรือไม่?",
-    rejected: "ยืนยันปฏิเสธรายการนี้หรือไม่?"
+    approved: "ยืนยันอนุมัติประกาศนี้ให้แสดงบนเว็บไซต์หรือไม่?",
+    returned: "ยืนยันว่ารายการนี้ส่งคืนเจ้าของเรียบร้อยแล้วหรือไม่?",
+    rejected: "ยืนยันไม่อนุมัติประกาศนี้หรือไม่?"
   };
 
   if (!confirm(message[status])) return;
@@ -418,7 +418,7 @@ async function updateItemStatus(id, status) {
 // =========================================
 
 async function deleteItem(id) {
-  if (!confirm("คุณต้องการลบรายการนี้ใช่หรือไม่?")) {
+  if (!confirm("คุณต้องการลบประกาศนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้")) {
     return;
   }
 
@@ -490,3 +490,4 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
 });
+```
