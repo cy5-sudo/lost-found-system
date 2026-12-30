@@ -1368,3 +1368,60 @@ textarea:focus-visible {
     height: 280px !important;
   }
 }
+
+/* เมนูเลือกประเภทการใช้งานหน้าแรก */
+.home-choice-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 18px;
+  padding: 30px;
+  box-shadow: 0 8px 25px rgba(20, 50, 90, 0.07);
+  transition: 0.25s ease;
+}
+
+.home-choice-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 32px rgba(20, 50, 90, 0.13);
+  border-color: #2465a0;
+}
+
+.home-choice-icon {
+  font-size: 52px;
+  margin-bottom: 15px;
+}
+
+.home-choice-card h2 {
+  color: #164477;
+  margin: 0 0 12px;
+}
+
+.home-choice-card p {
+  color: #748196;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.home-choice-card span {
+  color: #2465a0;
+  font-weight: bold;
+}
+
+.hero-buttons a {
+  display: inline-block;
+  text-decoration: none;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .navigation {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .home-choice-card {
+    padding: 22px;
+  }
+}
