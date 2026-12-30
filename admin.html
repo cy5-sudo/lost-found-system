@@ -1,10 +1,10 @@
-
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | Lost & Found</title>
+  <title>ผู้ดูแลระบบ | ระบบช่วยตามหาของหาย</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="admin-page">
@@ -32,7 +32,7 @@
       <div class="admin-login-card">
         <div class="admin-icon">🔐</div>
         <h1>เข้าสู่ระบบผู้ดูแล</h1>
-        <p>สำหรับผู้ดูแลระบบ Lost & Found เท่านั้น</p>
+        <p>สำหรับผู้ดูแลระบบเท่านั้น</p>
 
         <form id="adminLoginForm">
           <div class="form-group">
@@ -70,8 +70,8 @@
       <div class="admin-heading">
         <div>
           <span class="hero-label">ADMIN CONTROL PANEL</span>
-          <h1>จัดการรายการของหายและพบของ</h1>
-          <p>ตรวจสอบ อนุมัติ และจัดการรายการที่ผู้ใช้งานส่งเข้ามา</p>
+          <h1>จัดการรายการสิ่งของที่แจ้งไว้</h1>
+          <p>ตรวจสอบ อนุมัติ และติดตามสิ่งของที่สูญหายหรือมีผู้เก็บได้</p>
         </div>
       </div>
 
@@ -83,22 +83,22 @@
         </div>
 
         <div class="admin-stat-card">
-          <span>รออนุมัติ</span>
+          <span>รอตรวจสอบ</span>
           <strong id="pendingCount">0</strong>
         </div>
 
         <div class="admin-stat-card">
-          <span>อนุมัติแล้ว</span>
+          <span>อนุมัติให้แสดงแล้ว</span>
           <strong id="approvedCount">0</strong>
         </div>
 
         <div class="admin-stat-card">
-          <span>รับคืนแล้ว</span>
+          <span>ส่งคืนเจ้าของแล้ว</span>
           <strong id="returnedCount">0</strong>
         </div>
 
         <div class="admin-stat-card">
-          <span>ปฏิเสธ</span>
+          <span>ไม่อนุมัติ</span>
           <strong id="rejectedCount">0</strong>
         </div>
       </div>
@@ -110,10 +110,10 @@
         <div class="admin-filters">
           <select id="statusFilter">
             <option value="all">ทุกสถานะ</option>
-            <option value="pending">รออนุมัติ</option>
-            <option value="approved">อนุมัติแล้ว</option>
-            <option value="returned">รับคืนแล้ว</option>
-            <option value="rejected">ปฏิเสธ</option>
+            <option value="pending">รอตรวจสอบ</option>
+            <option value="approved">อนุมัติให้แสดงแล้ว</option>
+            <option value="returned">ส่งคืนเจ้าของแล้ว</option>
+            <option value="rejected">ไม่อนุมัติ</option>
           </select>
 
           <button id="refreshButton" type="button" class="secondary-button">
@@ -131,9 +131,10 @@
   </main>
 
   <footer class="footer">
-    <p>LOST & FOUND SYSTEM | ADMIN</p>
+    <p>ระบบช่วยตามหาของหายและส่งคืนของที่พบ | ADMIN</p>
   </footer>
 
   <script src="admin.js"></script>
 </body>
 </html>
+```
