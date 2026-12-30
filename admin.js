@@ -1,4 +1,4 @@
-```javascript
+
 /* =========================================
    LOST & FOUND - ADMIN SYSTEM
 ========================================= */
@@ -490,4 +490,4 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
 });
-```
+
