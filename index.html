@@ -1,12 +1,12 @@
-
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>ระบบแจ้งของหายและของที่พบ</title>
-  <meta name="description" content="ระบบแจ้งของหายและของที่พบ">
+  <title>ระบบช่วยตามหาของหายและส่งคืนของที่พบ</title>
+  <meta name="description" content="ระบบช่วยตามหาสิ่งของสูญหายและแจ้งสิ่งของที่เก็บได้">
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,14 +21,14 @@
         <span class="logo-icon">🔎</span>
         <span>
           <strong>LOST & FOUND</strong>
-          <small>ระบบแจ้งของหายและของที่พบ</small>
+          <small>ระบบช่วยตามหาของหายและส่งคืนของที่พบ</small>
         </span>
       </a>
 
       <nav class="navigation">
         <a href="#home">หน้าแรก</a>
-        <a href="#report">แจ้งรายการ</a>
-        <a href="#items">รายการทั้งหมด</a>
+        <a href="#report">ลงประกาศ</a>
+        <a href="#items">ดูรายการสิ่งของ</a>
         <a href="admin.html" class="admin-button">
           🔐 Admin
         </a>
@@ -49,17 +49,17 @@
       </h1>
 
       <p>
-        แจ้งสิ่งของที่สูญหาย หรือแจ้งพบสิ่งของ
-        เพื่อช่วยให้เจ้าของได้พบของสำคัญอีกครั้ง
+        ทำของหายใช่ไหม? หรือเก็บของของใครได้?
+        มาลงประกาศเพื่อช่วยให้สิ่งของกลับคืนสู่เจ้าของ
       </p>
 
       <div class="hero-buttons">
         <button class="primary-button" onclick="selectType('lost')">
-          🔍 แจ้งของหาย
+          🔍 ฉันทำของหาย
         </button>
 
         <button class="secondary-button" onclick="selectType('found')">
-          📦 แจ้งพบของ
+          📦 ฉันเก็บของได้
         </button>
       </div>
 
@@ -71,8 +71,8 @@
 
     <div class="section-heading">
       <span>REPORT</span>
-      <h2 id="formTitle">แจ้งของหาย / แจ้งพบของ</h2>
-      <p>กรอกข้อมูลให้ครบถ้วนเพื่อให้เจ้าหน้าที่ตรวจสอบ</p>
+      <h2 id="formTitle">ลงประกาศสิ่งของ</h2>
+      <p>กรอกข้อมูลสิ่งของและช่องทางติดต่อให้ครบถ้วน</p>
     </div>
 
     <div class="form-container">
@@ -81,7 +81,7 @@
         <input type="hidden" id="itemType" value="found">
 
         <div class="form-group">
-          <label>ประเภทการแจ้ง *</label>
+          <label>เลือกสิ่งที่ต้องการแจ้ง *</label>
 
           <div class="type-buttons">
             <button
@@ -89,7 +89,7 @@
               class="type-button active"
               id="foundButton"
               onclick="selectType('found')">
-              📦 แจ้งพบของ
+              📦 ฉันเก็บของได้
             </button>
 
             <button
@@ -97,7 +97,7 @@
               class="type-button"
               id="lostButton"
               onclick="selectType('lost')">
-              🔍 แจ้งของหาย
+              🔍 ฉันทำของหาย
             </button>
           </div>
         </div>
@@ -107,7 +107,7 @@
           <input
             type="text"
             id="itemName"
-            placeholder="เช่น กระเป๋าสตางค์ โทรศัพท์"
+            placeholder="เช่น กระเป๋าสตางค์ โทรศัพท์ หรือกุญแจ"
             maxlength="150"
             required>
         </div>
@@ -117,12 +117,12 @@
           <textarea
             id="description"
             rows="4"
-            placeholder="อธิบายลักษณะ สี ยี่ห้อ หรือจุดสังเกต"></textarea>
+            placeholder="อธิบายลักษณะ สี ยี่ห้อ หรือตำหนิของสิ่งของ"></textarea>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="location">สถานที่พบ / สถานที่หาย *</label>
+            <label for="location" id="locationLabel">สถานที่พบ / สถานที่ทำหาย *</label>
             <input
               type="text"
               id="location"
@@ -131,7 +131,7 @@
           </div>
 
           <div class="form-group">
-            <label for="itemDate">วันที่พบ / วันที่หาย *</label>
+            <label for="itemDate" id="dateLabel">วันที่พบ / วันที่ทำหาย *</label>
             <input type="date" id="itemDate" required>
           </div>
         </div>
@@ -142,7 +142,7 @@
             type="file"
             id="itemImage"
             accept="image/jpeg,image/png,image/webp">
-          <small>รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 5 MB</small>
+          <small>รองรับ JPG, PNG และ WEBP ขนาดไม่เกิน 5 MB</small>
         </div>
 
         <div class="form-group">
@@ -170,11 +170,11 @@
           type="submit"
           id="submitButton"
           class="submit-button">
-          ส่งข้อมูล
+          ลงประกาศ
         </button>
 
         <p class="privacy-note">
-          🔒 ข้อมูลที่ส่งจะต้องผ่านการอนุมัติจาก Admin
+          🔒 ประกาศจะต้องผ่านการตรวจสอบและอนุมัติจากผู้ดูแลระบบ
           ก่อนแสดงบนเว็บไซต์
         </p>
 
@@ -187,17 +187,17 @@
 
     <div class="section-heading">
       <span>PUBLIC ITEMS</span>
-      <h2>รายการของหายและของที่พบ</h2>
-      <p>แสดงเฉพาะรายการที่ผ่านการอนุมัติจาก Admin แล้ว</p>
+      <h2>รายการสิ่งของที่แจ้งไว้</h2>
+      <p>ค้นหาสิ่งของที่สูญหาย หรือดูสิ่งของที่มีผู้เก็บได้</p>
     </div>
 
     <div id="itemsList" class="items-grid">
-      <p>กำลังโหลดข้อมูล...</p>
+      <p>กำลังโหลดรายการสิ่งของ...</p>
     </div>
 
     <div class="refresh-area">
       <button class="refresh-button" onclick="loadItems()">
-        ↻ โหลดข้อมูลใหม่
+        ↻ โหลดรายการใหม่
       </button>
     </div>
 
@@ -206,7 +206,7 @@
   <!-- FOOTER -->
   <footer class="footer">
     <h3>LOST & FOUND</h3>
-    <p>ระบบแจ้งของหายและของที่พบ</p>
+    <p>ช่วยกันตามหาของหาย ส่งคืนของที่พบ</p>
     <small>© 2026 Lost & Found System</small>
   </footer>
 
@@ -229,3 +229,4 @@
 
 </body>
 </html>
+```
