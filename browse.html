@@ -2,67 +2,115 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ค้นหาสิ่งของ | ระบบแจ้งของหายและของที่เก็บได้</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ค้นหาสิ่งของ | LOST & FOUND</title>
+  <meta name="description" content="ค้นหาสิ่งของที่มีผู้แจ้งหายหรือแจ้งพบ">
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<header class="site-header">
-    <div class="container">
-        <h1>ระบบแจ้งของหายและของที่เก็บได้</h1>
-        <nav class="navigation">
-            <a href="index.html">หน้าแรก</a>
-            <a href="found.html">ฉันเก็บของได้</a>
-            <a href="lost.html">ฉันทำของหาย</a>
-            <a href="browse.html">ค้นหาสิ่งของ</a>
-            <a href="admin.html">ผู้ดูแลระบบ</a>
-        </nav>
+  <header class="header">
+    <div class="header-inner">
+
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🔎</span>
+        <span>
+          <strong>LOST & FOUND</strong>
+          <small>ระบบช่วยตามหาของหายและส่งคืนของที่พบ</small>
+        </span>
+      </a>
+
+      <nav class="navigation">
+        <a href="index.html">หน้าแรก</a>
+        <a href="found.html">ฉันเก็บของได้</a>
+        <a href="lost.html">ฉันทำของหาย</a>
+        <a href="browse.html">🔎 ค้นหาสิ่งของ</a>
+        <a href="admin.html" class="admin-button">🔐 Admin</a>
+      </nav>
+
     </div>
-</header>
+  </header>
 
-<main class="container">
+  <section class="hero">
+    <div class="hero-content">
 
-    <section class="hero">
-        <h2>🔎 ค้นหาสิ่งของที่มีผู้แจ้ง</h2>
-        <p>ตรวจสอบว่ามีผู้แจ้งพบสิ่งของหรือแจ้งทำของหายไว้หรือไม่</p>
-    </section>
+      <span class="hero-label">SEARCH ITEMS</span>
 
-    <section class="form-section">
-        <h2>ค้นหารายการสิ่งของ</h2>
+      <h1>ค้นหาสิ่งของ 🔎</h1>
 
-        <label for="searchInput">ค้นหาชื่อสิ่งของหรือรายละเอียด</label>
+      <p>
+        ลองค้นหาดูว่ามีใครแจ้งพบสิ่งของ
+        หรือมีใครแจ้งทำของหายไว้หรือไม่
+      </p>
+
+    </div>
+  </section>
+
+  <section class="section report-section">
+
+    <div class="section-heading">
+      <span>SEARCH LOST & FOUND</span>
+      <h2>ค้นหารายการสิ่งของ</h2>
+      <p>ค้นหาด้วยชื่อสิ่งของ รายละเอียด หรือเลือกหมวดหมู่</p>
+    </div>
+
+    <div class="form-container">
+
+      <div class="form-group">
+        <label for="searchInput">🔍 ค้นหาสิ่งของ</label>
         <input
-            type="search"
-            id="searchInput"
-            placeholder="เช่น กระเป๋า โทรศัพท์ กุญแจ"
+          type="search"
+          id="searchInput"
+          placeholder="พิมพ์ชื่อสิ่งของ เช่น กระเป๋า โทรศัพท์ กุญแจ"
         >
+      </div>
 
+      <div class="form-group">
         <label for="categoryFilter">เลือกหมวดหมู่</label>
         <select id="categoryFilter">
-            <option value="all">แสดงทั้งหมด</option>
-            <option value="found">สิ่งของที่มีคนเก็บได้</option>
-            <option value="lost">สิ่งของที่มีคนแจ้งหาย</option>
+          <option value="all">📋 แสดงรายการทั้งหมด</option>
+          <option value="found">📦 สิ่งของที่มีคนเก็บได้</option>
+          <option value="lost">🔍 สิ่งของที่มีคนแจ้งหาย</option>
         </select>
+      </div>
 
-        <p id="searchCount">กำลังโหลดรายการ...</p>
-    </section>
+      <p id="searchCount">
+        กำลังโหลดรายการ...
+      </p>
 
-    <section class="items-section">
-        <h2>รายการสิ่งของ</h2>
+    </div>
 
-        <div id="itemsList">
-            <p>กำลังโหลดรายการสิ่งของ...</p>
-        </div>
-    </section>
+  </section>
 
-</main>
+  <section class="section items-section">
 
-<footer>
-    <p>ระบบแจ้งของหายและของที่เก็บได้</p>
-</footer>
+    <div class="section-heading">
+      <span>ITEM RESULTS</span>
+      <h2>ผลการค้นหาสิ่งของ</h2>
+      <p>แสดงเฉพาะรายการที่ผ่านการอนุมัติจากผู้ดูแลระบบแล้ว</p>
+    </div>
 
-<script src="app.js"></script>
+    <div id="itemsList" class="items-grid">
+      <p>กำลังโหลดรายการสิ่งของ...</p>
+    </div>
+
+    <div class="refresh-area">
+      <button class="refresh-button" onclick="loadItems()">
+        ↻ โหลดรายการใหม่
+      </button>
+    </div>
+
+  </section>
+
+  <footer class="footer">
+    <h3>LOST & FOUND</h3>
+    <p>ช่วยกันตามหาของหาย ส่งคืนของที่พบ</p>
+    <small>© 2026 Lost & Found System</small>
+  </footer>
+
+  <script src="app.js"></script>
+
 </body>
 </html>
