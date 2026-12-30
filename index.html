@@ -4,20 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>ระบบช่วยตามหาของหายและส่งคืนของที่พบ</title>
   <meta name="description" content="ระบบช่วยตามหาสิ่งของสูญหายและแจ้งสิ่งของที่เก็บได้">
-
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <!-- HEADER -->
   <header class="header">
     <div class="header-inner">
-
-      <a href="#home" class="logo">
+      <a href="index.html" class="logo">
         <span class="logo-icon">🔎</span>
         <span>
           <strong>LOST & FOUND</strong>
@@ -26,18 +22,14 @@
       </a>
 
       <nav class="navigation">
-        <a href="#home">หน้าแรก</a>
-        <a href="#report">ลงประกาศ</a>
-        <a href="#items">ดูรายการสิ่งของ</a>
-        <a href="admin.html" class="admin-button">
-          🔐 Admin
-        </a>
+        <a href="index.html">หน้าแรก</a>
+        <a href="found.html">ฉันเก็บของได้</a>
+        <a href="lost.html">ฉันทำของหาย</a>
+        <a href="admin.html" class="admin-button">🔐 Admin</a>
       </nav>
-
     </div>
   </header>
 
-  <!-- HERO -->
   <section class="hero" id="home">
     <div class="hero-content">
 
@@ -49,184 +41,62 @@
       </h1>
 
       <p>
-        ทำของหายใช่ไหม? หรือเก็บของของใครได้?
-        มาลงประกาศเพื่อช่วยให้สิ่งของกลับคืนสู่เจ้าของ
+        เลือกประเภทการใช้งานด้านล่าง
+        เพื่อแจ้งสิ่งของที่พบหรือแจ้งสิ่งของที่สูญหาย
       </p>
 
       <div class="hero-buttons">
-        <button class="primary-button" onclick="selectType('lost')">
+        <a href="lost.html" class="primary-button">
           🔍 ฉันทำของหาย
-        </button>
+        </a>
 
-        <button class="secondary-button" onclick="selectType('found')">
+        <a href="found.html" class="secondary-button">
           📦 ฉันเก็บของได้
-        </button>
+        </a>
       </div>
 
     </div>
   </section>
 
-  <!-- REPORT -->
-  <section class="section report-section" id="report">
+  <section class="section">
 
     <div class="section-heading">
-      <span>REPORT</span>
-      <h2 id="formTitle">ลงประกาศสิ่งของ</h2>
-      <p>กรอกข้อมูลสิ่งของและช่องทางติดต่อให้ครบถ้วน</p>
+      <span>CHOOSE YOUR SERVICE</span>
+      <h2>คุณต้องการใช้งานส่วนไหน?</h2>
+      <p>เลือกเมนูให้ตรงกับสิ่งที่คุณต้องการ</p>
     </div>
 
-    <div class="form-container">
-      <form id="reportForm">
+    <div class="items-grid">
 
-        <input type="hidden" id="itemType" value="found">
-
-        <div class="form-group">
-          <label>เลือกสิ่งที่ต้องการแจ้ง *</label>
-
-          <div class="type-buttons">
-            <button
-              type="button"
-              class="type-button active"
-              id="foundButton"
-              onclick="selectType('found')">
-              📦 ฉันเก็บของได้
-            </button>
-
-            <button
-              type="button"
-              class="type-button"
-              id="lostButton"
-              onclick="selectType('lost')">
-              🔍 ฉันทำของหาย
-            </button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="itemName">ชื่อสิ่งของ *</label>
-          <input
-            type="text"
-            id="itemName"
-            placeholder="เช่น กระเป๋าสตางค์ โทรศัพท์ หรือกุญแจ"
-            maxlength="150"
-            required>
-        </div>
-
-        <div class="form-group">
-          <label for="description">รายละเอียดสิ่งของ</label>
-          <textarea
-            id="description"
-            rows="4"
-            placeholder="อธิบายลักษณะ สี ยี่ห้อ หรือตำหนิของสิ่งของ"></textarea>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="location" id="locationLabel">สถานที่พบ / สถานที่ทำหาย *</label>
-            <input
-              type="text"
-              id="location"
-              placeholder="ระบุสถานที่"
-              required>
-          </div>
-
-          <div class="form-group">
-            <label for="itemDate" id="dateLabel">วันที่พบ / วันที่ทำหาย *</label>
-            <input type="date" id="itemDate" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="itemImage">รูปภาพสิ่งของ</label>
-          <input
-            type="file"
-            id="itemImage"
-            accept="image/jpeg,image/png,image/webp">
-          <small>รองรับ JPG, PNG และ WEBP ขนาดไม่เกิน 5 MB</small>
-        </div>
-
-        <div class="form-group">
-          <label for="reporterName">ชื่อผู้แจ้ง *</label>
-          <input
-            type="text"
-            id="reporterName"
-            placeholder="กรอกชื่อของคุณ"
-            required>
-        </div>
-
-        <div class="form-group">
-          <label for="contact">ช่องทางติดต่อ *</label>
-          <input
-            type="text"
-            id="contact"
-            placeholder="เบอร์โทรศัพท์ หรือช่องทางติดต่อ"
-            required>
-          <small>ข้อมูลติดต่อจะไม่แสดงแก่บุคคลทั่วไป</small>
-        </div>
-
-        <div id="formMessage"></div>
-
-        <button
-          type="submit"
-          id="submitButton"
-          class="submit-button">
-          ลงประกาศ
-        </button>
-
-        <p class="privacy-note">
-          🔒 ประกาศจะต้องผ่านการตรวจสอบและอนุมัติจากผู้ดูแลระบบ
-          ก่อนแสดงบนเว็บไซต์
+      <a href="found.html" class="home-choice-card">
+        <div class="home-choice-icon">📦</div>
+        <h2>ฉันเก็บของได้</h2>
+        <p>
+          พบสิ่งของของผู้อื่นและต้องการแจ้งให้เจ้าของทราบ
+          สามารถลงรายละเอียดและรูปภาพสิ่งของได้
         </p>
+        <span>แจ้งสิ่งของที่เก็บได้ →</span>
+      </a>
 
-      </form>
-    </div>
-  </section>
+      <a href="lost.html" class="home-choice-card">
+        <div class="home-choice-icon">🔍</div>
+        <h2>ฉันทำของหาย</h2>
+        <p>
+          ทำสิ่งของสูญหายและต้องการประกาศตามหา
+          แจ้งรายละเอียดและสถานที่ที่คาดว่าทำหายได้
+        </p>
+        <span>แจ้งสิ่งของที่หาย →</span>
+      </a>
 
-  <!-- ITEMS -->
-  <section class="section items-section" id="items">
-
-    <div class="section-heading">
-      <span>PUBLIC ITEMS</span>
-      <h2>รายการสิ่งของที่แจ้งไว้</h2>
-      <p>ค้นหาสิ่งของที่สูญหาย หรือดูสิ่งของที่มีผู้เก็บได้</p>
-    </div>
-
-    <div id="itemsList" class="items-grid">
-      <p>กำลังโหลดรายการสิ่งของ...</p>
-    </div>
-
-    <div class="refresh-area">
-      <button class="refresh-button" onclick="loadItems()">
-        ↻ โหลดรายการใหม่
-      </button>
     </div>
 
   </section>
 
-  <!-- FOOTER -->
   <footer class="footer">
     <h3>LOST & FOUND</h3>
     <p>ช่วยกันตามหาของหาย ส่งคืนของที่พบ</p>
     <small>© 2026 Lost & Found System</small>
   </footer>
 
-  <script src="app.js"></script>
-
-  <script>
-    // เปลี่ยนประเภทการแจ้งและสถานะปุ่ม
-    const originalSelectType = window.selectType;
-
-    window.selectType = function(type) {
-      originalSelectType(type);
-
-      document.getElementById("foundButton")
-        .classList.toggle("active", type === "found");
-
-      document.getElementById("lostButton")
-        .classList.toggle("active", type === "lost");
-    };
-  </script>
-
 </body>
 </html>
-
