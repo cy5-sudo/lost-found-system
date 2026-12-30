@@ -1,493 +1,496 @@
-
 /* =========================================
-   LOST & FOUND - ADMIN SYSTEM
+   LOST & FOUND SYSTEM
+   ADMIN.JS
 ========================================= */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwnFBR_-3YDH2D9M5z9DItIrRNC_2v50Gm47b2tgUGcBfgcLCKFl9UyrrRAtGZ19FU8/exec";
 
 const TOKEN_KEY = "lost_found_admin_token";
 
-let adminItems = [];
+let adminItemsData = [];
 
-// =========================================
-// เรียกใช้งาน API
-// =========================================
+/* =========================================
+   API REQUEST
+========================================= */
 
 async function adminRequest(data) {
-  const response = await fetch(API_URL, {
-    method: "POST",
-    body: JSON.stringify(data)
-  });
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(data)
+    });
 
-  const result = await response.json();
-
-  if (!result.success) {
-    if (
-      result.message &&
-      result.message.includes("Session")
-    ) {
-      logoutAdmin();
+    if (!response.ok) {
+        throw new Error("ไม่สามารถเชื่อมต่อระบบได้ (" + response.status + ")");
     }
 
-    throw new Error(result.message || "เกิดข้อผิดพลาด");
-  }
+    const result = await response.json();
 
-  return result;
+    if (!result.success) {
+        const message = result.message || "เกิดข้อผิดพลาด";
+
+        if (
+            message.toLowerCase().includes("session") ||
+            message.includes("หมดอายุ") ||
+            message.includes("เข้าสู่ระบบ")
+        ) {
+            sessionExpired();
+        }
+
+        throw new Error(message);
+    }
+
+    return result;
 }
 
-// =========================================
-// ป้องกัน HTML Injection
-// =========================================
+/* =========================================
+   HELPER
+========================================= */
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
 }
 
-// =========================================
-// แสดงข้อความ
-// =========================================
+function showMessage(elementId, message, type = "error") {
+    const element = document.getElementById(elementId);
 
-function showMessage(message, type = "error") {
-  const element = document.getElementById("adminMessage");
+    if (!element) return;
 
-  if (!element) return;
-
-  element.textContent = message;
-  element.className =
-    type === "success"
-      ? "success-message"
-      : "error-message";
+    element.textContent = message;
+    element.className = type === "success"
+        ? "success-message"
+        : "error-message";
 }
 
-// =========================================
-// สลับหน้า Login / Dashboard
-// =========================================
-
-function showDashboard() {
-  document.getElementById("loginSection").hidden = true;
-  document.getElementById("dashboardSection").hidden = false;
-  document.getElementById("logoutButton").hidden = false;
+function getToken() {
+    return sessionStorage.getItem(TOKEN_KEY);
 }
+
+function sessionExpired() {
+    sessionStorage.removeItem(TOKEN_KEY);
+    showLogin();
+}
+
+/* =========================================
+   LOGIN / LOGOUT
+========================================= */
 
 function showLogin() {
-  document.getElementById("loginSection").hidden = false;
-  document.getElementById("dashboardSection").hidden = true;
-  document.getElementById("logoutButton").hidden = true;
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+
+    if (loginSection) loginSection.style.display = "";
+    if (dashboardSection) dashboardSection.style.display = "none";
+
+    const username = document.getElementById("adminUsername");
+    const password = document.getElementById("adminPassword");
+
+    if (username) username.value = "";
+    if (password) password.value = "";
 }
 
-// =========================================
-// เข้าสู่ระบบ
-// =========================================
+function showDashboard() {
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+
+    if (loginSection) loginSection.style.display = "none";
+    if (dashboardSection) dashboardSection.style.display = "";
+
+    loadAdminItems();
+}
 
 async function loginAdmin(event) {
-  event.preventDefault();
+    if (event) event.preventDefault();
 
-  const button = document.getElementById("loginButton");
-  const username = document.getElementById("adminUsername").value.trim();
-  const password = document.getElementById("adminPassword").value;
+    const username = document.getElementById("adminUsername").value.trim();
+    const password = document.getElementById("adminPassword").value;
+    const button = document.getElementById("loginButton");
 
-  button.disabled = true;
-  button.textContent = "กำลังเข้าสู่ระบบ...";
-
-  showMessage("");
-
-  try {
-    const result = await adminRequest({
-      action: "adminLogin",
-      username: username,
-      password: password
-    });
-
-    if (!result.token) {
-      throw new Error("ไม่พบ Session Token");
+    if (!username || !password) {
+        showMessage("adminMessage", "กรุณากรอกชื่อผู้ใช้และรหัสผ่าน");
+        return;
     }
 
-    sessionStorage.setItem(TOKEN_KEY, result.token);
+    if (button) {
+        button.disabled = true;
+        button.textContent = "กำลังเข้าสู่ระบบ...";
+    }
 
-    document.getElementById("adminPassword").value = "";
+    try {
+        const result = await adminRequest({
+            action: "adminLogin",
+            username: username,
+            password: password
+        });
 
-    showDashboard();
+        if (!result.token) {
+            throw new Error("ระบบไม่ได้ส่งรหัสยืนยันการเข้าสู่ระบบ");
+        }
 
-    await loadAdminItems();
+        sessionStorage.setItem(TOKEN_KEY, result.token);
+        showDashboard();
 
-  } catch (error) {
-    showMessage(error.message || "เข้าสู่ระบบไม่สำเร็จ");
+    } catch (error) {
+        showMessage("adminMessage", error.message);
 
-  } finally {
-    button.disabled = false;
-    button.textContent = "เข้าสู่ระบบ";
-  }
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "เข้าสู่ระบบ";
+        }
+    }
 }
-
-// =========================================
-// ออกจากระบบ
-// =========================================
 
 async function logoutAdmin() {
-  const token = sessionStorage.getItem(TOKEN_KEY);
+    const token = getToken();
 
-  if (token) {
     try {
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "adminLogout",
-          token: token
-        })
-      });
+        if (token) {
+            await adminRequest({
+                action: "adminLogout",
+                token: token
+            });
+        }
     } catch (error) {
-      console.error(error);
+        console.warn("Logout:", error.message);
     }
-  }
 
-  sessionStorage.removeItem(TOKEN_KEY);
-
-  adminItems = [];
-
-  showLogin();
-
-  document.getElementById("adminLoginForm").reset();
-  showMessage("ออกจากระบบแล้ว", "success");
+    sessionStorage.removeItem(TOKEN_KEY);
+    adminItemsData = [];
+    showLogin();
 }
 
-// =========================================
-// โหลดรายการทั้งหมด
-// =========================================
+/* =========================================
+   LOAD ITEMS
+========================================= */
 
 async function loadAdminItems() {
-  const container = document.getElementById("adminItems");
+    const container = document.getElementById("adminItems");
 
-  container.innerHTML = "กำลังโหลดข้อมูล...";
+    if (!container) return;
 
-  try {
-    const token = sessionStorage.getItem(TOKEN_KEY);
+    container.textContent = "กำลังโหลดข้อมูล...";
 
-    if (!token) {
-      throw new Error("กรุณาเข้าสู่ระบบใหม่");
+    try {
+        const result = await adminRequest({
+            action: "adminList",
+            token: getToken()
+        });
+
+        adminItemsData = Array.isArray(result.items)
+            ? result.items
+            : [];
+
+        updateStatistics();
+        displayAdminItems();
+
+    } catch (error) {
+        container.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.className = "error-message";
+        message.textContent = error.message;
+
+        container.appendChild(message);
     }
-
-    const result = await adminRequest({
-      action: "adminList",
-      token: token
-    });
-
-    adminItems = result.items || [];
-
-    updateStatistics();
-    displayAdminItems();
-
-  } catch (error) {
-    container.innerHTML = `
-      <p class="error-message">
-        ${escapeHTML(error.message)}
-      </p>
-    `;
-  }
 }
 
-// =========================================
-// สรุปจำนวนรายการ
-// =========================================
+/* =========================================
+   STATISTICS
+========================================= */
 
 function updateStatistics() {
-  const count = status =>
-    adminItems.filter(item => item.status === status).length;
+    const total = adminItemsData.length;
 
-  document.getElementById("totalCount").textContent =
-    adminItems.length;
+    const count = function (status) {
+        return adminItemsData.filter(item => item.status === status).length;
+    };
 
-  document.getElementById("pendingCount").textContent =
-    count("pending");
+    const values = {
+        totalCount: total,
+        pendingCount: count("pending"),
+        approvedCount: count("approved"),
+        returnedCount: count("returned"),
+        rejectedCount: count("rejected")
+    };
 
-  document.getElementById("approvedCount").textContent =
-    count("approved");
-
-  document.getElementById("returnedCount").textContent =
-    count("returned");
-
-  document.getElementById("rejectedCount").textContent =
-    count("rejected");
+    Object.keys(values).forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = values[id];
+    });
 }
 
-// =========================================
-// ชื่อสถานะภาษาไทย
-// =========================================
-
-function statusText(status) {
-  const statuses = {
-    pending: "รอตรวจสอบ",
-    approved: "อนุมัติให้แสดงแล้ว",
-    returned: "ส่งคืนเจ้าของแล้ว",
-    rejected: "ไม่อนุมัติ"
-  };
-
-  return statuses[status] || status;
-}
-
-// =========================================
-// แสดงรายการทั้งหมด
-// =========================================
+/* =========================================
+   DISPLAY ITEMS
+========================================= */
 
 function displayAdminItems() {
-  const container = document.getElementById("adminItems");
+    const container = document.getElementById("adminItems");
 
-  const filter = document.getElementById("statusFilter").value;
+    if (!container) return;
 
-  const items = filter === "all"
-    ? adminItems
-    : adminItems.filter(item => item.status === filter);
+    const filter = document.getElementById("statusFilter");
+    const selectedStatus = filter ? filter.value : "all";
 
-  if (!items.length) {
-    container.innerHTML = `
-      <div class="admin-empty">
-        <div style="font-size:42px">📭</div>
-        <h3>ไม่พบรายการ</h3>
-        <p>ยังไม่มีข้อมูลในสถานะนี้</p>
-      </div>
-    `;
-    return;
-  }
+    let items = adminItemsData;
 
-  container.innerHTML = items.map(item => `
-    <article class="admin-item-card">
+    if (selectedStatus !== "all") {
+        items = items.filter(item => item.status === selectedStatus);
+    }
 
-      <!-- ส่วนรูปภาพ -->
-      <div class="admin-item-image">
-        ${
-          item.imageURL
-            ? `
-              <img
-                class="admin-item-image-photo"
-                src="${escapeHTML(item.imageURL)}"
-                alt="รูปสิ่งของ"
-                loading="lazy"
-              >
-            `
-            : `
-              <div class="admin-no-image">
-                ไม่มีรูปภาพ
-              </div>
-            `
-        }
-      </div>
+    if (items.length === 0) {
+        container.innerHTML = "<p class='empty-message'>ไม่พบรายการ</p>";
+        return;
+    }
 
-      <!-- ส่วนรายละเอียด -->
-      <div class="admin-item-content">
+    container.innerHTML = items.map(item => {
+        const id = escapeHTML(item.id);
+        const type = item.type === "lost" ? "ของหาย" : "ของที่พบ";
 
-        <div class="admin-item-top">
-          <span class="item-type">
-            ${item.type === "found" ? "📦 ฉันเก็บของได้" : "🔍 ฉันทำของหาย"}
-          </span>
+        const statusNames = {
+            pending: "รอตรวจสอบ",
+            approved: "อนุมัติแล้ว",
+            rejected: "ไม่อนุมัติ",
+            returned: "ส่งคืนเจ้าของแล้ว"
+        };
 
-          <span class="admin-status status-${escapeHTML(item.status)}">
-            ${escapeHTML(statusText(item.status))}
-          </span>
-        </div>
+        const statusName = statusNames[item.status] || item.status;
 
-        <h3>${escapeHTML(item.itemName)}</h3>
+        const image = item.imageURL
+            ? `<img src="${escapeHTML(item.imageURL)}"
+                    alt="รูปภาพสิ่งของ"
+                    class="admin-item-image"
+                    loading="lazy">`
+            : "";
 
-        <p>${escapeHTML(item.description || "-")}</p>
+        return `
+            <div class="admin-item-card" data-id="${id}">
 
-        <p>
-          <strong>สถานที่:</strong>
-          ${escapeHTML(item.location || "-")}
-        </p>
+                ${image}
 
-        <p>
-          <strong>วันที่:</strong>
-          ${escapeHTML(item.itemDate || "-")}
-        </p>
+                <div class="admin-item-details">
 
-        <!-- ข้อมูลผู้แจ้ง -->
-        <div class="admin-contact">
-          <h4>ข้อมูลผู้แจ้ง (สำหรับผู้ดูแลระบบเท่านั้น)</h4>
+                    <h3>${escapeHTML(item.itemName)}</h3>
 
-          <p>
-            <strong>ชื่อ:</strong>
-            ${escapeHTML(item.reporterName || "-")}
-          </p>
+                    <p><strong>ประเภท:</strong> ${type}</p>
 
-          <p>
-            <strong>ช่องทางติดต่อ:</strong>
-            ${escapeHTML(item.contact || "-")}
-          </p>
-        </div>
+                    <p><strong>รายละเอียด:</strong>
+                        ${escapeHTML(item.description)}
+                    </p>
 
-        <!-- หมายเหตุ -->
-        <label for="note-${escapeHTML(item.id)}">
-          หมายเหตุผู้ดูแลระบบ
-        </label>
+                    <p><strong>สถานที่:</strong>
+                        ${escapeHTML(item.location)}
+                    </p>
 
-        <textarea
-          id="note-${escapeHTML(item.id)}"
-          rows="2"
-          placeholder="บันทึกหมายเหตุ..."
-        >${escapeHTML(item.adminNote || "")}</textarea>
+                    <p><strong>วันที่:</strong>
+                        ${escapeHTML(item.itemDate)}
+                    </p>
 
-        <!-- ปุ่มจัดการ -->
-        <div class="admin-actions">
+                    <p><strong>ผู้แจ้ง:</strong>
+                        ${escapeHTML(item.reporterName)}
+                    </p>
 
-          <button
-            type="button"
-            class="admin-action-button approve-button"
-            data-id="${escapeHTML(item.id)}"
-            data-status="approved"
-          >
-            อนุมัติประกาศ
-          </button>
+                    <p><strong>ช่องทางติดต่อ:</strong>
+                        ${escapeHTML(item.contact)}
+                    </p>
 
-          <button
-            type="button"
-            class="admin-action-button returned-button"
-            data-id="${escapeHTML(item.id)}"
-            data-status="returned"
-          >
-            ส่งคืนเจ้าของแล้ว
-          </button>
+                    <p><strong>สถานะ:</strong>
+                        ${escapeHTML(statusName)}
+                    </p>
 
-          <button
-            type="button"
-            class="admin-action-button reject-button"
-            data-id="${escapeHTML(item.id)}"
-            data-status="rejected"
-          >
-            ไม่อนุมัติ
-          </button>
+                    <label>หมายเหตุผู้ดูแลระบบ</label>
 
-          <button
-            type="button"
-            class="admin-action-button delete-button"
-            data-id="${escapeHTML(item.id)}"
-            data-action="delete"
-          >
-            ลบรายการ
-          </button>
+                    <textarea
+                        class="admin-note"
+                        data-note-id="${id}"
+                        placeholder="ระบุหมายเหตุ">${escapeHTML(item.adminNote || "")}</textarea>
 
-        </div>
-      </div>
-    </article>
-  `).join("");
+                    <div class="admin-actions">
+
+                        <button type="button"
+                            data-action="approve"
+                            data-id="${id}">
+                            อนุมัติ
+                        </button>
+
+                        <button type="button"
+                            data-action="reject"
+                            data-id="${id}">
+                            ไม่อนุมัติ
+                        </button>
+
+                        <button type="button"
+                            data-action="returned"
+                            data-id="${id}">
+                            ส่งคืนแล้ว
+                        </button>
+
+                        <button type="button"
+                            data-action="delete"
+                            data-id="${id}">
+                            ลบรายการ
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        `;
+    }).join("");
 }
 
-// =========================================
-// เปลี่ยนสถานะ
-// =========================================
+/* =========================================
+   UPDATE STATUS
+========================================= */
 
 async function updateItemStatus(id, status) {
-  const item = adminItems.find(item => item.id === id);
+    const item = adminItemsData.find(
+        data => String(data.id) === String(id)
+    );
 
-  if (!item) return;
+    if (!item) {
+        alert("ไม่พบรายการที่ต้องการ");
+        return;
+    }
 
-  const noteElement = document.getElementById("note-" + id);
-  const adminNote = noteElement ? noteElement.value : "";
+    const noteElement = document.querySelector(
+        `.admin-note[data-note-id="${CSS.escape(String(id))}"]`
+    );
 
-  const message = {
-    approved: "ยืนยันอนุมัติประกาศนี้ให้แสดงบนเว็บไซต์หรือไม่?",
-    returned: "ยืนยันว่ารายการนี้ส่งคืนเจ้าของเรียบร้อยแล้วหรือไม่?",
-    rejected: "ยืนยันไม่อนุมัติประกาศนี้หรือไม่?"
-  };
+    const adminNote = noteElement ? noteElement.value.trim() : "";
 
-  if (!confirm(message[status])) return;
+    const statusNames = {
+        approved: "อนุมัติรายการ",
+        rejected: "ไม่อนุมัติรายการ",
+        returned: "ทำเครื่องหมายว่าส่งคืนแล้ว"
+    };
 
-  try {
-    await adminRequest({
-      action: "adminUpdate",
-      token: sessionStorage.getItem(TOKEN_KEY),
-      id: id,
-      status: status,
-      adminNote: adminNote
-    });
+    if (!confirm("ยืนยันการ" + statusNames[status] + "ใช่หรือไม่?")) {
+        return;
+    }
 
-    alert("บันทึกสถานะเรียบร้อยแล้ว");
+    try {
+        await adminRequest({
+            action: "adminUpdate",
+            token: getToken(),
+            id: id,
+            status: status,
+            adminNote: adminNote
+        });
 
-    await loadAdminItems();
+        alert("บันทึกสถานะเรียบร้อยแล้ว");
+        await loadAdminItems();
 
-  } catch (error) {
-    alert(error.message || "บันทึกไม่สำเร็จ");
-  }
+    } catch (error) {
+        alert("บันทึกไม่สำเร็จ: " + error.message);
+    }
 }
 
-// =========================================
-// ลบรายการ
-// =========================================
+/* =========================================
+   DELETE ITEM
+========================================= */
 
 async function deleteItem(id) {
-  if (!confirm("คุณต้องการลบประกาศนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้")) {
-    return;
-  }
+    if (!confirm("คุณต้องการลบรายการนี้ใช่หรือไม่?")) {
+        return;
+    }
 
-  try {
-    await adminRequest({
-      action: "adminDelete",
-      token: sessionStorage.getItem(TOKEN_KEY),
-      id: id
-    });
+    try {
+        await adminRequest({
+            action: "adminDelete",
+            token: getToken(),
+            id: id
+        });
 
-    alert("ลบรายการเรียบร้อยแล้ว");
+        alert("ลบรายการเรียบร้อยแล้ว");
+        await loadAdminItems();
 
-    await loadAdminItems();
-
-  } catch (error) {
-    alert(error.message || "ลบรายการไม่สำเร็จ");
-  }
+    } catch (error) {
+        alert("ลบไม่สำเร็จ: " + error.message);
+    }
 }
 
-// =========================================
-// คลิกปุ่มจัดการรายการ
-// =========================================
+/* =========================================
+   BUTTON EVENTS
+========================================= */
 
 function handleAdminItemClick(event) {
-  const button = event.target.closest("button[data-id]");
+    const button = event.target.closest("button[data-action]");
 
-  if (!button) return;
+    if (!button) return;
 
-  const id = button.dataset.id;
+    const action = button.dataset.action;
+    const id = button.dataset.id;
 
-  if (button.dataset.action === "delete") {
-    deleteItem(id);
-    return;
-  }
+    if (!id) return;
 
-  if (button.dataset.status) {
-    updateItemStatus(id, button.dataset.status);
-  }
+    if (action === "approve") {
+        updateItemStatus(id, "approved");
+    }
+
+    if (action === "reject") {
+        updateItemStatus(id, "rejected");
+    }
+
+    if (action === "returned") {
+        updateItemStatus(id, "returned");
+    }
+
+    if (action === "delete") {
+        deleteItem(id);
+    }
 }
 
-// =========================================
-// เริ่มต้นระบบ
-// =========================================
+/* =========================================
+   INITIALIZE
+========================================= */
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", function () {
 
-  document.getElementById("adminLoginForm")
-    .addEventListener("submit", loginAdmin);
+    const loginForm = document.getElementById("adminLoginForm");
 
-  document.getElementById("logoutButton")
-    .addEventListener("click", logoutAdmin);
+    if (loginForm) {
+        loginForm.addEventListener("submit", loginAdmin);
+    }
 
-  document.getElementById("refreshButton")
-    .addEventListener("click", loadAdminItems);
+    const logoutButton = document.getElementById("logoutButton");
 
-  document.getElementById("statusFilter")
-    .addEventListener("change", displayAdminItems);
+    if (logoutButton) {
+        logoutButton.addEventListener("click", logoutAdmin);
+    }
 
-  document.getElementById("adminItems")
-    .addEventListener("click", handleAdminItemClick);
+    const refreshButton = document.getElementById("refreshButton");
 
-  const token = sessionStorage.getItem(TOKEN_KEY);
+    if (refreshButton) {
+        refreshButton.addEventListener("click", loadAdminItems);
+    }
 
-  if (token) {
-    showDashboard();
-    await loadAdminItems();
-  } else {
-    showLogin();
-  }
+    const statusFilter = document.getElementById("statusFilter");
+
+    if (statusFilter) {
+        statusFilter.addEventListener("change", displayAdminItems);
+    }
+
+    const adminItems = document.getElementById("adminItems");
+
+    if (adminItems) {
+        adminItems.addEventListener("click", handleAdminItemClick);
+    }
+
+    if (getToken()) {
+        showDashboard();
+    } else {
+        showLogin();
+    }
 
 });
-
